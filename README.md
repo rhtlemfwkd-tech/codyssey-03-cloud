@@ -5,16 +5,16 @@
 
 ## 미션 체크리스트
 
-- [x] 루트 계정이 아닌 IAM 실습 사용자(`practice-user`) 생성 + 정책 3개 부여 — [과정 설명](#1-내-신분을-확인한다) · [증거 문서](docs/run-log.md)
-- [x] `aws sts get-caller-identity`로 신분 확인 (계정 번호·사용자 ARN) — [과정 설명](#1-내-신분을-확인한다) · [증거 문서](docs/run-log.md)
-- [x] `t3.micro` 1대 생성 (Ubuntu 22.04 LTS) — [과정 설명](#2-가상-서버를-만들고-접속한다) · [증거 문서](docs/run-log.md)
-- [x] 키페어 1개 생성, 로컬 보관, 권한 `400` — [과정 설명](#2-가상-서버를-만들고-접속한다) · [증거 문서](docs/run-log.md)
-- [x] 보안 그룹 SSH 22/tcp는 내 IP(`182.214.95.99/32`)에서만 허용 — [과정 설명](#2-가상-서버를-만들고-접속한다) · [증거 문서](docs/run-log.md)
-- [x] SSH 접속 확인 (`hostname`, `whoami`) — [과정 설명](#2-가상-서버를-만들고-접속한다) · [증거 문서](docs/run-log.md)
-- [x] 웹 서버 설치 후 인스턴스 내부 `curl -I http://localhost` → `HTTP/1.1 200 OK` — [과정 설명](#3-웹-서버를-켜고-응답을-확인한다) · [증거 문서](docs/run-log.md)
-- [x] AI API 1회 호출 (환경변수만, 표준 라이브러리) → 상태 코드 200 — [과정 설명](#4-ai에게-한-번-물어본다) · [증거 문서](docs/run-log.md)
-- [x] 인스턴스 종료, 키페어·보안 그룹 삭제, 재조회로 잔존 없음 확인 — [과정 설명](#6-정리하고-cloudtrail로-확인한다) · [체크리스트](docs/cleanup-checklist.md)
-- [x] CloudTrail `RunInstances` / `TerminateInstances` 확인 — [과정 설명](#6-정리하고-cloudtrail로-확인한다) · [체크리스트](docs/cleanup-checklist.md)
+- [x] 루트 계정이 아닌 IAM 실습 사용자(`practice-user`) 생성 + 정책 3개 부여 — [과정 설명](#1-내-신분을-확인합니다) · [증거 문서](docs/run-log.md)
+- [x] `aws sts get-caller-identity`로 신분 확인 (계정 번호·사용자 ARN) — [과정 설명](#1-내-신분을-확인합니다) · [증거 문서](docs/run-log.md)
+- [x] `t3.micro` 1대 생성 (Ubuntu 22.04 LTS) — [과정 설명](#2-가상-서버를-만들고-접속합니다) · [증거 문서](docs/run-log.md)
+- [x] 키페어 1개 생성, 로컬 보관, 권한 `400` — [과정 설명](#2-가상-서버를-만들고-접속합니다) · [증거 문서](docs/run-log.md)
+- [x] 보안 그룹 SSH 22/tcp는 내 IP(`182.214.95.99/32`)에서만 허용 — [과정 설명](#2-가상-서버를-만들고-접속합니다) · [증거 문서](docs/run-log.md)
+- [x] SSH 접속 확인 (`hostname`, `whoami`) — [과정 설명](#2-가상-서버를-만들고-접속합니다) · [증거 문서](docs/run-log.md)
+- [x] 웹 서버 설치 후 인스턴스 내부 `curl -I http://localhost` → `HTTP/1.1 200 OK` — [과정 설명](#3-웹-서버를-켜고-응답을-확인합니다) · [증거 문서](docs/run-log.md)
+- [x] AI API 1회 호출 (환경변수만, 표준 라이브러리) → 상태 코드 200 — [과정 설명](#4-ai에게-한-번-물어봅니다) · [증거 문서](docs/run-log.md)
+- [x] 인스턴스 종료, 키페어·보안 그룹 삭제, 재조회로 잔존 없음 확인 — [과정 설명](#6-정리하고-cloudtrail로-확인합니다) · [체크리스트](docs/cleanup-checklist.md)
+- [x] CloudTrail `RunInstances` / `TerminateInstances` 확인 — [과정 설명](#6-정리하고-cloudtrail로-확인합니다) · [체크리스트](docs/cleanup-checklist.md)
 - [x] 오류 기록 (원문 + 조치) — [오류 문서](docs/troubleshooting.md)
 
 > 리전은 스펙의 서울(`ap-northeast-2`) 대신 무료 플랜 리전 잠금으로 시드니(`ap-southeast-2`)를
@@ -22,9 +22,9 @@
 
 ## 보너스 미션 체크리스트
 
-- [x] 인스턴스 정지 (`stop-instances` → `wait instance-stopped`) — [과정 설명](#5-껐다-켜도-살아-있는지-확인한다) · [증거 문서](docs/run-log.md)
-- [x] 인스턴스 재시작 후 새 공인 IP 확인 (`3.25.122.22`) — [과정 설명](#5-껐다-켜도-살아-있는지-확인한다) · [증거 문서](docs/run-log.md)
-- [x] 재시작 후 SSH 접속 + 웹 서버 `HTTP/1.1 200 OK` 재확인 — [과정 설명](#5-껐다-켜도-살아-있는지-확인한다) · [증거 문서](docs/run-log.md)
+- [x] 인스턴스 정지 (`stop-instances` → `wait instance-stopped`) — [과정 설명](#5-껐다-켜도-살아-있는지-확인합니다) · [증거 문서](docs/run-log.md)
+- [x] 인스턴스 재시작 후 새 공인 IP 확인 (`3.25.122.22`) — [과정 설명](#5-껐다-켜도-살아-있는지-확인합니다) · [증거 문서](docs/run-log.md)
+- [x] 재시작 후 SSH 접속 + 웹 서버 `HTTP/1.1 200 OK` 재확인 — [과정 설명](#5-껐다-켜도-살아-있는지-확인합니다) · [증거 문서](docs/run-log.md)
 
 ## 실제로 한 일 (2026-12-21 완료)
 
@@ -45,41 +45,41 @@
 아래 캡처는 실제 실행한 명령의 출력 원문을 설명 페이지로 렌더링한 것입니다.
 원문은 `docs/run-log.md`에, 콘솔 화면 원본은 `docs/screenshots/`에 있습니다.
 
-### 1. 내 신분을 확인한다
+### 1. 내 신분을 확인합니다
 
 루트 계정이 아니라 실습용 사용자라는 것을 AWS에 물어봅니다.
 `Arn`에 `user/practice-user`가 나오면 성공입니다.
 
 ![신분 확인](docs/screenshots/guide-1.png)
 
-### 2. 가상 서버를 만들고 접속한다
+### 2. 가상 서버를 만들고 접속합니다
 
 서울 리전은 무료 플랜에서 잠겨 있어서 시드니(`ap-southeast-2`)로 만들었습니다.
 서버가 켜지면 키 파일(`.pem`)로 비밀번호 없이 접속합니다.
 
 ![가상 서버 생성과 SSH 접속](docs/screenshots/guide-2.png)
 
-### 3. 웹 서버를 켜고 응답을 확인한다
+### 3. 웹 서버를 켜고 응답을 확인합니다
 
 nginx를 설치하고 페이지를 올린 뒤, 서버 안에서 직접 접속해봅니다.
 `HTTP/1.1 200 OK`가 첫 줄이면 "정상 응답"입니다.
 
 ![웹 서버 HTTP 200](docs/screenshots/guide-3.png)
 
-### 4. AI에게 한 번 물어본다
+### 4. AI에게 한 번 물어봅니다
 
 API 키는 코드에 적지 않고 환경변수(`export`)로만 넘깁니다.
 로컬 모델 서버가 인증을 안 물어봐서 키 값은 형식만 채웠습니다.
 
 ![AI API 호출](docs/screenshots/guide-4.png)
 
-### 5. 껐다 켜도 살아 있는지 확인한다
+### 5. 껐다 켜도 살아 있는지 확인합니다
 
 다시 켜면 공인 IP가 바뀝니다. 파일이 디스크에 남아 있어서 웹 서버는 그대로 살아남습니다.
 
 ![정지·재시작 후 재확인](docs/screenshots/guide-5.png)
 
-### 6. 정리하고 CloudTrail로 확인한다
+### 6. 정리하고 CloudTrail로 확인합니다
 
 CloudTrail은 AWS의 출입 기록입니다. 만들고 지운 기록이 남으면 정리가 제대로 됐음을 증명합니다.
 
