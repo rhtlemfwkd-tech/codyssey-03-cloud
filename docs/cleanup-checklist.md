@@ -45,4 +45,6 @@ $ aws cloudtrail lookup-events --profile practice-user --region ap-southeast-2 \
 - **EBS 루트 볼륨**: 볼륨이 생성된 시점부터 용량(GiB) 단위로 과금됩니다. 인스턴스를 종료하면 기본 설정(`DeleteOnTermination`)으로 함께 삭제돼 추가 과금이 남지 않습니다.
 - **키페어와 보안 그룹**: 과금 대상이 아닙니다.
 - **공인 IPv4 주소**: 실행 중인 인스턴스에 붙어 있는 동안은 무료이며, 인스턴스를 종료하면 자동 해제됩니다.
-- **계정 크레딧**: 이 계정은 Free Plan이라 USD $100 크레딧이 제공되며, 이번 실습 구간(16:47~18:13 KST, 약 1.5시간)은 크레딧으로 충당됩니다. 크레딧이 소진되기 전에 사용하지 않는 인스턴스를 남겨 두지 않도록 정리했습니다.
+- **계정 크레딧 (실측 확인, 2026-12-22 KST)**: AWS 결제 콘솔(`Billing → Credits`)에서 확인한 이번 실습 구간(16:47~18:13 KST, 약 1.5시간)의 예상 사용액은 **`$0.03`**입니다. EC2 인스턴스 실행 완료 보너스(`Explore AWS: Launch an instance using EC2`)로 `$20.00`이 추가 지급돼 총 예상 잔액은 **`$119.97`**(`AWS Free Tier` `$99.97` + `Explore AWS` `$20.00`)입니다.
+
+![실습 후 AWS 크레딧 사용량과 잔액](screenshots/06-billing-credits-after-cleanup.png)

@@ -38,6 +38,7 @@
 | AI API 호출 | 로컬 모델 서버(`127.0.0.1:8087`, `muse-glimmer-1.5`)에 환경변수만으로 1회 호출 → 상태 코드 200 |
 | 정리 | 인스턴스 종료, 키페어·보안 그룹 삭제, `describe-*`로 잔존 자원 없음 확인 |
 | CloudTrail | `RunInstances` 16:47:13 KST, `TerminateInstances` 18:13:33 KST 확인 |
+| 크레딧 실측 | 실습 후 예상 사용액 `$0.03`, EC2 실행 보너스 `$20.00` 포함 예상 잔액 `$119.97` ([증거](docs/screenshots/06-billing-credits-after-cleanup.png)) |
 
 ## 처음 보는 분들을 위한 용어 정리
 
@@ -153,7 +154,7 @@ API 키를 파이썬 코드에 그대로 적으면 GitHub 같은 공개 저장�
 |   |-- cleanup-checklist.md   자원 식별자·생성 시각·과금 시작 시점 표 + 정리 후 조회 + CloudTrail 2건
 |   |-- run-log.md             IAM 접속·인스턴스·웹 서버·AI API 실행 기록
 |   |-- troubleshooting.md     발생한 오류 원문과 조치
-|   `-- screenshots/           콘솔 화면 원본 5장 + 과정 설명 출력 캡처 6장
+|   `-- screenshots/           콘솔 화면 원본 6장 + 과정 설명 출력 캡처 6장
 |-- call_once.py               AI API 1회 호출 (표준 라이브러리, 키는 환경변수만)
 |-- scripts/
 |   |-- preflight.py           Python·aws CLI·sts get-caller-identity 점검
