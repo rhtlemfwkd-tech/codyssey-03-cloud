@@ -17,6 +17,51 @@
 | 정리 | 인스턴스 종료, 키페어·보안 그룹 삭제, `describe-*`로 잔존 자원 없음 확인 |
 | CloudTrail | `RunInstances` 16:47:13 KST, `TerminateInstances` 18:13:33 KST 확인 |
 
+## 입문자를 위한 과정 설명
+
+아래 캡처는 실제 실행한 명령의 출력 원문을 설명 페이지로 렌더링한 것이다.
+원문은 `docs/run-log.md`에, 콘솔 화면 원본은 `docs/screenshots/`에 있다.
+
+### 1. 내 신분을 확인한다
+
+루트 계정이 아니라 실습용 사용자라는 것을 AWS에 물어본다.
+`Arn`에 `user/practice-user`가 나오면 성공이다.
+
+![신분 확인](docs/screenshots/guide-1.png)
+
+### 2. 가상 서버를 만들고 접속한다
+
+서울 리전은 무료 플랜에서 잠겨 있어서 시드니(`ap-southeast-2`)로 만들었다.
+서버가 켜지면 키 파일(`.pem`)로 비밀번호 없이 접속한다.
+
+![가상 서버 생성과 SSH 접속](docs/screenshots/guide-2.png)
+
+### 3. 웹 서버를 켜고 응답을 확인한다
+
+nginx를 설치하고 페이지를 올린 뒤, 서버 안에서 직접 접속해본다.
+`HTTP/1.1 200 OK`가 첫 줄이면 "정상 응답"이다.
+
+![웹 서버 HTTP 200](docs/screenshots/guide-3.png)
+
+### 4. AI에게 한 번 물어본다
+
+API 키는 코드에 적지 않고 환경변수(`export`)로만 넘긴다.
+로컬 모델 서버가 인증을 안 물어봐서 키 값은 형식만 채웠다.
+
+![AI API 호출](docs/screenshots/guide-4.png)
+
+### 5. 껐다 켜도 살아 있는지 확인한다
+
+다시 켜면 공인 IP가 바뀐다. 파일이 디스크에 남아 있어서 웹 서버는 그대로 살아남는다.
+
+![정지·재시작 후 재확인](docs/screenshots/guide-5.png)
+
+### 6. 정리하고 CloudTrail로 확인한다
+
+CloudTrail은 AWS의 출입 기록이다. 만들고 지운 기록이 남으면 정리가 제대로 됐음을 증명한다.
+
+![정리와 CloudTrail](docs/screenshots/guide-6.png)
+
 ## 요구사항 매칭
 
 | 스펙 요구사항 | 수행 내용 | 증거 |

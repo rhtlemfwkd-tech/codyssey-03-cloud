@@ -13,3 +13,9 @@
 
 터미널에서 확인한 항목(인스턴스 생성·SSH·HTTP 200·AI API 200·정리·CloudTrail)은
 스크린샷 대신 `docs/run-log.md`와 `docs/cleanup-checklist.md`의 출력 원문으로 증명한다.
+
+## 과정 설명 캡처 (`guide-1.png` ~ `guide-6.png`)
+
+`docs/run-log.md`의 출력 원문을 입문자용 설명 페이지로 렌더링해 섹션별로 캡처한 것이다.
+README의 "입문자를 위한 과정 설명"에 삽입돼 있다. 원본 터미널 출력이 1차 증거이고,
+이 캡처는 읽는 데 도움을 주는 설명용이다.
