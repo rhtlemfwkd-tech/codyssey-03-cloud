@@ -17,6 +17,21 @@
 | 정리 | 인스턴스 종료, 키페어·보안 그룹 삭제, `describe-*`로 잔존 자원 없음 확인 |
 | CloudTrail | `RunInstances` 16:47:13 KST, `TerminateInstances` 18:13:33 KST 확인 |
 
+## 타임라인 (2026-12-21, KST)
+
+| 시각 | 한 일 | 확인 |
+| --- | --- | --- |
+| 16:26 | `practice-user` 생성, 정책 3개 부여 | 콘솔 `User created successfully`, ARN 확인 |
+| 16:30 | 신분 확인 | `aws sts get-caller-identity` → `user/practice-user` |
+| 16:40 | 키페어 `codyssey-03` 생성 | 로컬 파일 1679바이트, 권한 `-r--------` |
+| 16:47 | 인스턴스 `i-0931756b91486eaf4` 생성 (`t3.micro`, Ubuntu 22.04) | `running`, 공인 IP `13.211.111.172` |
+| 17:46 | nginx 설치, 웹 서버 확인 | `curl -I http://localhost` → `HTTP/1.1 200 OK` |
+| 17:46 | AI API 1회 호출 (로컬 모델 서버 8087) | 상태 코드 200, 응답 본문 기록 |
+| 18:02 | 보너스: 인스턴스 정지 | `wait instance-stopped` 통과 |
+| 18:08 | 보너스: 인스턴스 재시작 | 새 공인 IP `3.25.122.22`, SSH 접속, 다시 `HTTP/1.1 200 OK` |
+| 18:13 | 정리: 인스턴스 종료, 키페어·보안 그룹 삭제 | `terminated`, `describe-*` 잔존 없음 |
+| 18:13 | CloudTrail 확인 | `RunInstances` 16:47:13, `TerminateInstances` 18:13:33 |
+
 실행 출력 원문은 `docs/run-log.md`, 정리 검증은 `docs/cleanup-checklist.md`, 발생한 오류와 조치는
 `docs/troubleshooting.md`에 있다.
 
