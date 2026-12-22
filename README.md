@@ -2,7 +2,35 @@
 
 3단계 미션: 클라우드 계정을 맡은 담당자가 되어 IAM 실습 사용자로 EC2 인스턴스 1대를 실행하고,
 웹 서버 응답과 AI API 호출을 확인한 뒤, 자원을 정리하고 정리 여부를 검증한다.
-서울 리전(`ap-northeast-2`), `t3.micro` 1대, 표준 라이브러리만 사용한다.
+
+## 실제로 한 일 (2026-12-21 완료)
+
+| 단계 | 결과 |
+| --- | --- |
+| IAM 실습 사용자 | `practice-user` 생성, 정책 3개(`AmazonEC2FullAccess`, `AWSCloudShellFullAccess`, `AWSCloudTrail_ReadOnlyAccess`) 부여 |
+| 신분 확인 | `aws sts get-caller-identity` → `arn:aws:iam::703655428113:user/practice-user` |
+| 인스턴스 | `t3.micro` 1대, Ubuntu 22.04 LTS, 식별자 `i-0931756b91486eaf4` |
+| 키페어·보안 그룹 | 키페어 `codyssey-03`, 보안 그룹 `sg-07ec9a521da1626a7`, SSH 22/tcp는 `182.214.95.99/32`에서만 허용 |
+| 웹 서버 | nginx 설치 후 `curl -I http://localhost` → `HTTP/1.1 200 OK` |
+| 보너스 (꺼졌다 켜기) | 정지 후 재시작 → 새 공인 IP `3.25.122.22`로 SSH 접속, 다시 `HTTP/1.1 200 OK` |
+| AI API 호출 | 로컬 모델 서버(`127.0.0.1:8087`, `muse-glimmer-1.5`)에 환경변수만으로 1회 호출 → 상태 코드 200 |
+| 정리 | 인스턴스 종료, 키페어·보안 그룹 삭제, `describe-*`로 잔존 자원 없음 확인 |
+| CloudTrail | `RunInstances` 16:47:13 KST, `TerminateInstances` 18:13:33 KST 확인 |
+
+실행 출력 원문은 `docs/run-log.md`, 정리 검증은 `docs/cleanup-checklist.md`, 발생한 오류와 조치는
+`docs/troubleshooting.md`에 있다.
+
+## 스펙과의 차이 (근거 포함)
+
+- **리전**: 스펙은 서울 `ap-northeast-2`였으나, 이 계정은 Free Plan이라 조직 SCP가 리전 밖 EC2
+  동작을 전부 차단하고 콘솔도 "Region Asia Pacific (Seoul) unavailable — Your project is assigned to
+  Asia Pacific (Sydney) ap-southeast-2"를 표시했다. 그래서 `ap-southeast-2`로 진행했고, 차이는
+  `docs/troubleshooting.md` 1번에 기록했다.
+- **콘솔 로그인·CloudShell**: 새 콘솔 빌드에는 IAM 사용자 콘솔 비밀번호 설정 화면이 없고,
+  CloudShell 환경 생성은 같은 SCP(`cloudshell:CreateEnvironment` explicit deny)로 막혀 있다.
+  액세스 키 + 로컬 AWS CLI 프로필로 대체했다.
+- **AI API 호출 위치**: 인스턴스는 호스트의 로컬 모델 서버에 닿지 못하므로 호출은 호스트 터미널에서
+  실행했다. 키는 `export`로 셸 세션에만 설정했고, 파일·문서에 남기지 않았다.
 
 ## 산출물
 
@@ -18,42 +46,6 @@
 |   `-- setup-nginx.sh         인스턴스 내부에서 실행: Nginx 설치·페이지·HTTP 200 확인
 |-- tests/test_call_once.py
 `-- README.md
-```
-
-## 사용자가 직접 해야 하는 일 (에이전트가 대신할 수 없음)
-
-1. AWS 계정 준비, 루트 계정 MFA 설정, 요금 플랜·예상 비용 확인 (유료면 예산 알림)
-2. IAM 실습 사용자 생성 — `AmazonEC2FullAccess`, `AWSCloudShellFullAccess`, `AWSCloudTrail_ReadOnlyAccess`
-3. 결제 수단 등록 없이 발급 가능한 AI API 키 발급 (발급 화면의 데이터 사용 정책 확인)
-4. EC2 인스턴스·키페어·보안 그룹 생성, SSH 접속, 실습 종료 후 자원 삭제
-
-실행 결과와 오류 메시지는 자기 환경에서 직접 얻은 것만 문서에 넣는다. AI가 제안한 코드와 설정은
-직접 실행해 확인한 것만 제출물에 넣는다.
-
-## 순서
-
-```bash
-# 1. 로컬 점검 (CloudShell 사용 시 aws CLI 항목은 생략 가능)
-python3 scripts/preflight.py
-
-# 2. IAM 실습 사용자로 콘솔 접속, CloudShell에서 확인
-aws sts get-caller-identity
-
-# 3. 인스턴스 생성 (t3.micro, ap-northeast-2), 키페어 1개, SSH 22/tcp는 내 IP에서만
-#    키 파일 권한 확인
-chmod 400 <키파일명>.pem
-ls -l <키파일명>.pem
-ssh -i <키파일명>.pem <접속 계정>@<공인 IPv4 주소>
-
-# 4. 인스턴스 내부에서 웹 서버 확인
-sh scripts/setup-nginx.sh   # 출력 원문을 docs/run-log.md §3에 옮긴다
-
-# 5. 인스턴스 내부에서 AI API 1회 호출 (키 값은 셸 export로만, 문서에 적지 않음)
-export AI_API_KEY='...' AI_API_URL='...' AI_API_MODEL='...'
-python3 call_once.py "한 문장으로 자기소개를 써 주세요"
-
-# 6. 정리 후 다시 조회하고 docs/cleanup-checklist.md와 docs/troubleshooting.md 채우기
-#    인스턴스 종료, 키페어·보안 그룹 삭제, CloudTrail RunInstances/TerminateInstances 확인
 ```
 
 ## 비밀 관리
