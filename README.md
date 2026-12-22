@@ -17,6 +17,21 @@
 | 정리 | 인스턴스 종료, 키페어·보안 그룹 삭제, `describe-*`로 잔존 자원 없음 확인 |
 | CloudTrail | `RunInstances` 16:47:13 KST, `TerminateInstances` 18:13:33 KST 확인 |
 
+## 요구사항 매칭
+
+| 스펙 요구사항 | 수행 내용 | 증거 |
+| --- | --- | --- |
+| §7 루트 대신 IAM 실습 사용자 + 정책 3개 | `practice-user` 생성, `AmazonEC2FullAccess`·`AWSCloudShellFullAccess`·`AWSCloudTrail_ReadOnlyAccess` 부여 | `docs/screenshots/01-practice-user-created.png`, `docs/run-log.md` §1 |
+| §4·§6 인스턴스 1대, `t3.micro`, Ubuntu LTS, EBS 8~10GiB | `i-0931756b91486eaf4`, Ubuntu 22.04 LTS, `t3.micro` | `docs/run-log.md` §2 |
+| §4 리전 `ap-northeast-2` | **변경**: 무료 플랜 리전 잠금(SCP)으로 `ap-southeast-2` 사용 | `docs/troubleshooting.md` 1번 |
+| §7 키페어 1개, 제출물 제외, 권한 400 | `codyssey-03`, 로컬 `~/codyssey-03.pem` (`-r--------`) | `docs/run-log.md` §2 |
+| §4 SSH 22/tcp 내 IP에서만 | `sg-07ec9a521da1626a7`, 규칙 `182.214.95.99/32` | `docs/run-log.md` §2 |
+| §4 웹 서버 HTTP 200 (인스턴스 내부) | nginx, `curl -I http://localhost` → `HTTP/1.1 200 OK` | `docs/run-log.md` §3 |
+| §4·§6 AI API 1회 호출, 환경변수만, 표준 라이브러리 | `call_once.py`, 로컬 모델 서버 8087 → 상태 코드 200 | `docs/run-log.md` §4 |
+| §4·§8 정리 후 재조회 (종료 상태·개수·default 부재) | 인스턴스 `terminated`, 키페어·볼륨 `[]`, 보안 그룹은 `default`만 | `docs/cleanup-checklist.md` |
+| §4 CloudTrail `RunInstances`/`TerminateInstances` | 16:47:13 / 18:13:33 KST 확인 | `docs/cleanup-checklist.md` |
+| 보너스: 껐다 켜기 | 정지·재시작 후 새 IP로 SSH·HTTP 200 재확인 | `docs/run-log.md` §5 |
+
 ## 타임라인 (2026-12-21, KST)
 
 | 시각 | 한 일 | 확인 |
