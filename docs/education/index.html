@@ -65,15 +65,18 @@ aside.rail{position:sticky; top:84px; align-self:start; display:grid; gap:14px}
 .rail h3{font-size:16px; margin-bottom:8px}
 .rail ul{margin:0; padding-left:18px; font-size:15px; line-height:1.65}
 .rail .progress{height:8px; background:#dbe5ec; border-radius:99px; overflow:hidden}
-.rail .progress i{display:block; height:100%; width:12.5%; background:var(--accent); transition:width .4s ease}
+.rail .progress i{display:block; height:100%; width:12.5%; background:var(--accent); transition:width .3s cubic-bezier(0.16, 1, 0.3, 1)}
 .tabs{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px}
 .tabs button{
   border:1px solid var(--line); background:#fff; border-radius:999px; padding:9px 14px; cursor:pointer;
   font:inherit; font-size:15px; font-weight:800; color:var(--ink);
 }
 .tabs button[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+.tabs button{transition:background-color .15s ease, border-color .15s ease}
 .tabs button:hover{border-color:var(--accent)}
 .detail{border:1px solid var(--line); border-radius:var(--radius); background:#fff; padding:24px 26px}
+.detail.swap{animation:detail-in .24s cubic-bezier(0.16, 1, 0.3, 1)}
+@keyframes detail-in{from{opacity:.35; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
 .detail .limit{border-top:1px dashed var(--line); margin-top:18px; padding-top:14px}
 .detail .limit b{color:var(--stamp)}
 code:not(pre code){background:rgba(15,95,168,.08); padding:1px 5px; border-radius:5px; font-size:.92em}
@@ -107,7 +110,9 @@ figcaption{color:var(--ink-soft); font-size:14.5px; margin-top:8px}
 .timeline b{color:var(--accent-deep)}
 .quiz label{display:block; border:1px solid var(--line); border-radius:10px; padding:11px 13px; margin:8px 0; background:#fff; cursor:pointer}
 .result{display:none; margin-top:14px; padding:14px; border-radius:10px}
-.result.show{display:block}
+.result.show{display:block; animation:result-in .26s cubic-bezier(0.16, 1, 0.3, 1)}
+@keyframes result-in{from{opacity:0; transform:scale(.97)} to{opacity:1; transform:scale(1)}}
+.stats.flash .stat{background:#dbe9f6; transition:background-color .3s ease}
 .result.pass{background:#eaf5ef}.result.fail{background:#fdf0ec}
 footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft); font-size:15px}
 @media(max-width:960px){
@@ -132,7 +137,7 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *{transition:none !important}
+  *{transition:none !important; animation:none !important}
 }
 </style>
 </head>
@@ -388,6 +393,8 @@ decisions.forEach((d,i)=>{
 function selectDecision(i){
   [...tabsEl.children].forEach((el,idx)=>el.setAttribute('aria-selected', idx===i ? 'true':'false'));
   const d = decisions[i];
+  const detail = document.getElementById('detail');
+  detail.classList.remove('swap'); void detail.offsetWidth; detail.classList.add('swap');
   document.getElementById('dTitle').textContent = d.id + '. ' + d.title;
   document.getElementById('dProblem').textContent = d.problem;
   document.getElementById('dConstraint').textContent = d.constraint;
@@ -413,19 +420,24 @@ document.querySelectorAll('article section[id]').forEach(s => spy.observe(s));
 
 const stopBtn = document.getElementById('stopBtn');
 const startBtn = document.getElementById('startBtn');
+function flashStats(){
+  const stats = document.querySelector('.demo .stats');
+  stats.classList.remove('flash'); void stats.offsetWidth; stats.classList.add('flash');
+  setTimeout(()=>stats.classList.remove('flash'), 320);
+}
 stopBtn.addEventListener('click', ()=>{
   document.getElementById('simState').textContent = 'stopped';
   document.getElementById('simIp').textContent = '없음 (정지 시 해제)';
   document.getElementById('simWeb').textContent = '확인 불가';
   document.getElementById('simMsg').textContent = '정지 상태에서는 인스턴스 요금은 멈추지만, 붙어 있는 EBS 볼륨 요금은 계속 발생해.';
-  stopBtn.disabled = true; startBtn.disabled = false;
+  stopBtn.disabled = true; startBtn.disabled = false; flashStats();
 });
 startBtn.addEventListener('click', ()=>{
   document.getElementById('simState').textContent = 'running';
   document.getElementById('simIp').textContent = '3.25.122.22';
   document.getElementById('simWeb').textContent = 'HTTP/1.1 200 OK';
   document.getElementById('simMsg').textContent = '새 공인 IP로 다시 접속했고, EBS에 남아 있던 nginx가 다시 200을 돌려줬어. 접속 전에 describe-instances로 현재 IP를 다시 확인해.';
-  stopBtn.disabled = false; startBtn.disabled = true;
+  stopBtn.disabled = false; startBtn.disabled = true; flashStats();
 });
 
 document.getElementById('maskBtn').addEventListener('click', ()=>{
@@ -439,6 +451,7 @@ document.getElementById('quizForm').addEventListener('submit', e=>{
   let score = 0;
   Object.keys(answers).forEach(k=>{ if(new FormData(e.target).get(k) === answers[k]) score++; });
   const box = document.getElementById('quizResult');
+  box.classList.remove('show'); void box.offsetWidth;
   box.className = 'result show ' + (score>=3 ? 'pass' : 'fail');
   box.innerHTML = score===4
     ? '<b>전부 맞혔어.</b> 완료보다 근거와 한계를 먼저 읽는 습관이 자리 잡았어.'
