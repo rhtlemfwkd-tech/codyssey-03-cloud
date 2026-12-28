@@ -7,113 +7,111 @@
 <meta name="description" content="IAM, EC2, 보안 그룹, nginx, 환경변수, 정리와 과금: 클라우드 실습의 일곱 판단을 근거와 한계와 함께 설명하는 교육 페이지">
 <style>
 :root{
-  --paper:#e9eef2; --sheet:#fbfaf6; --ink:#12212e; --ink-soft:#3c5062;
-  --accent:#0f5fa8; --accent-deep:#0b4a86; --stamp:#c13b22; --line:#b9c7d1;
-  --ok:#1e6b4a; --warn-bg:#fdf3e3; --code-bg:#12212e; --radius:14px;
-  --measure:72ch;
+  --map:#fbfaf3; --sheet:#ffffff; --ink:#1d2a1e; --ink-soft:#4a5a4c;
+  --course:#7a3ea8; --course-deep:#5e2c86; --olive:#6b7f4e; --olive-bg:#eef1e2;
+  --yellow:#f2e6a2; --brown:#8a6d4b; --marsh:#3f6f8f; --line:#c9c2a8;
+  --warn-bg:#fdf6d8; --code-bg:#1d2a1e; --radius:10px; --measure:72ch;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;
   font-size:17px; line-height:1.8; word-break:keep-all; overflow-wrap:break-word;
-  background:
-    linear-gradient(rgba(15,95,168,.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15,95,168,.07) 1px, transparent 1px),
-    var(--paper);
-  background-size:28px 28px;
+  background:#f4f1e2;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%238a6d4b' stroke-opacity='0.16'%3E%3Ccircle cx='80' cy='80' r='18'/%3E%3Ccircle cx='80' cy='80' r='38'/%3E%3Ccircle cx='80' cy='80' r='58'/%3E%3Ccircle cx='80' cy='80' r='78'/%3E%3C/g%3E%3C/svg%3E");
 }
-::selection{background:#bcd6ef}
-a{color:var(--accent-deep); text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:4px}
+::selection{background:#e3d3f2}
+a{color:var(--course-deep); text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--course); outline-offset:3px; border-radius:4px}
 code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 nav{
   position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:6px 20px; align-items:center;
-  padding:12px 22px; background:rgba(18,33,46,.97); color:#fff;
+  padding:12px 22px; background:#1d2a1e; color:#fff; border-bottom:4px solid var(--course);
 }
 nav b{letter-spacing:.02em; margin-right:8px}
-nav a{color:#cfe1f0; text-decoration:none; font-size:15px; padding:4px 2px; border-bottom:2px solid transparent}
+nav a{color:#d8dfc8; text-decoration:none; font-size:15px; padding:4px 2px; border-bottom:2px solid transparent}
 nav a:hover{color:#fff; text-decoration:underline}
-nav a[aria-current="page"]{color:#fff; font-weight:800; border-bottom-color:var(--accent)}
+nav a[aria-current="page"]{color:#fff; font-weight:800; border-bottom-color:var(--course)}
 .wrap{max-width:1120px; margin:auto; padding:0 22px}
 .layout{display:grid; grid-template-columns:minmax(0,1fr) 240px; gap:32px; padding:44px 0 70px}
 .layout>*{min-width:0}
-article{background:var(--sheet); border:1px solid var(--line); border-radius:var(--radius); padding:40px 44px; box-shadow:0 12px 32px rgba(18,33,46,.08)}
+article{background:var(--sheet); border:1px solid var(--line); border-radius:var(--radius); padding:40px 44px; box-shadow:0 12px 32px rgba(29,42,30,.10)}
 h1{font-size:clamp(30px,5vw,54px); line-height:1.18; margin:10px 0 16px; text-wrap:balance}
-h2{font-size:30px; line-height:1.3; margin:0 0 10px; text-wrap:balance}
+h2{font-size:30px; line-height:1.3; margin:0 0 10px; text-wrap:balance; padding-left:16px; border-left:6px solid var(--course)}
 h3{margin:0 0 8px; font-size:21px}
 .lead{font-size:19px; color:var(--ink-soft); max-width:var(--measure)}
 .rule{border:0; border-top:2px solid var(--ink); margin:28px 0}
 section{margin:52px 0}
 section:first-child{margin-top:0}
 .sub{color:var(--ink-soft); max-width:var(--measure); margin:0 0 20px}
+.course-map{margin:18px 0 6px; border:1px solid var(--line); border-radius:var(--radius); background:linear-gradient(180deg,#fbfaf3,#f4f1dc); overflow:hidden}
+.course-map figcaption{padding:8px 14px; font-size:14px; color:var(--ink-soft); border-top:1px dashed var(--line)}
 .stamp{
-  display:inline-block; border:2px solid var(--stamp); color:var(--stamp); font-weight:900;
-  letter-spacing:.06em; padding:3px 10px; border-radius:6px; transform:rotate(-1.5deg);
-  background:rgba(193,59,34,.06); font-size:14px;
+  display:inline-block; border:2px solid var(--course); color:var(--course-deep); font-weight:900;
+  letter-spacing:.06em; padding:3px 10px; border-radius:6px; background:rgba(122,62,168,.06); font-size:14px;
 }
-.stamp.blue{border-color:var(--accent); color:var(--accent); background:rgba(15,95,168,.07)}
+.stamp.blue{border-color:var(--olive); color:#45582e; background:var(--olive-bg)}
 .note{border:1px solid var(--line); background:var(--warn-bg); border-radius:10px; padding:16px 18px; margin:18px 0}
-.note b{color:#7a4d06}
-.note.ok{background:#eaf5ef}
-.note.ok b{color:var(--ok)}
+.note b{color:#6b4e06}
+.note.ok{background:var(--olive-bg)}
+.note.ok b{color:#45582e}
 dl.kv{display:grid; grid-template-columns:96px 1fr; gap:10px 16px; margin:0}
-dl.kv dt{font-weight:800; color:var(--accent-deep)}
+dl.kv dt{font-weight:800; color:var(--course-deep)}
 dl.kv dd{margin:0}
 aside.rail{position:sticky; top:84px; align-self:start; display:grid; gap:14px}
 .rail .box{background:var(--sheet); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px}
 .rail h3{font-size:16px; margin-bottom:8px}
 .rail ul{margin:0; padding-left:18px; font-size:15px; line-height:1.65}
-.rail .progress{height:8px; background:#dbe5ec; border-radius:99px; overflow:hidden}
-.rail .progress i{display:block; height:100%; width:12.5%; background:var(--accent); transition:width .3s cubic-bezier(0.16, 1, 0.3, 1)}
-.tabs{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px}
+.rail .progress{height:8px; background:#e6e0c8; border-radius:99px; overflow:hidden}
+.rail .progress i{display:block; height:100%; width:12.5%; background:var(--course); transition:width .3s cubic-bezier(0.16, 1, 0.3, 1)}
+.tabs{display:flex; flex-wrap:wrap; gap:10px; margin:0 0 16px}
 .tabs button{
-  border:1px solid var(--line); background:#fff; border-radius:999px; padding:9px 14px; cursor:pointer;
-  font:inherit; font-size:15px; font-weight:800; color:var(--ink);
+  width:52px; height:52px; border-radius:50%; border:2px solid var(--course); background:#fff; cursor:pointer;
+  font:inherit; font-size:16px; font-weight:800; color:var(--course-deep); padding:0;
+  transition:background-color .15s ease, color .15s ease, transform .15s ease;
 }
-.tabs button[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
-.tabs button{transition:background-color .15s ease, border-color .15s ease}
-.tabs button:hover{border-color:var(--accent)}
-.detail{border:1px solid var(--line); border-radius:var(--radius); background:#fff; padding:24px 26px}
+.tabs button:hover{border-color:var(--course-deep); transform:translateY(-2px)}
+.tabs button[aria-selected="true"]{background:var(--course); color:#fff}
+.detail{border:1px solid var(--line); border-left:6px solid var(--course); border-radius:var(--radius); background:#fff; padding:24px 26px}
 .detail.swap{animation:detail-in .24s cubic-bezier(0.16, 1, 0.3, 1)}
 @keyframes detail-in{from{opacity:.35; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
 .detail .limit{border-top:1px dashed var(--line); margin-top:18px; padding-top:14px}
-.detail .limit b{color:var(--stamp)}
-code:not(pre code){background:rgba(15,95,168,.08); padding:1px 5px; border-radius:5px; font-size:.92em}
-pre{background:var(--code-bg); color:#e6eef6; padding:16px; border-radius:10px; overflow:auto; font-size:14.5px; line-height:1.6}
+.detail .limit b{color:var(--course-deep)}
+code:not(pre code){background:rgba(122,62,168,.09); padding:1px 5px; border-radius:5px; font-size:.92em}
+pre{background:var(--code-bg); color:#eef2e6; padding:16px; border-radius:10px; overflow:auto; font-size:14.5px; line-height:1.6}
 table{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:15.5px}
 th,td{padding:11px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
-th{background:#eef3f8}
+th{background:#efe6f7; color:var(--course-deep)}
 .table-scroll{overflow-x:auto}
 .flow{display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:10px; align-items:stretch; margin:18px 0}
 .flow .cell{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px}
 .flow .cell code{white-space:nowrap}
-.flow .arrow{align-self:center; font-weight:900; color:var(--accent); font-size:22px}
+.flow .arrow{align-self:center; font-weight:900; color:var(--course); font-size:22px}
 .demo{border:1px solid var(--line); border-radius:var(--radius); background:#fff; padding:22px}
 .demo .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0}
-button.primary{background:var(--accent); color:#fff; border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:800; cursor:pointer}
-button.primary:hover{background:var(--accent-deep)}
-button.secondary{background:#e2eaf1; border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:800; cursor:pointer}
+button.primary{background:var(--course); color:#fff; border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:800; cursor:pointer}
+button.primary:hover{background:var(--course-deep)}
+button.secondary{background:var(--olive-bg); border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:800; cursor:pointer}
 button:disabled{opacity:.55; cursor:default}
 input[type="text"]{font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; min-width:min(320px,100%)}
 .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0}
-.stat{background:#eef3f8; border-radius:12px; padding:14px}
+.stat{background:var(--olive-bg); border-radius:12px; padding:14px}
 .big{font-size:19px; font-weight:800; margin:0 0 6px}
 .stat b{display:block; font-size:22px; word-break:break-all}
 .stat span{color:var(--ink-soft); font-size:14px}
-video{width:100%; border-radius:var(--radius); border:1px solid var(--line); background:#eef3f8; display:block}
+video{width:100%; border-radius:var(--radius); border:1px solid var(--line); background:#eef1e2; display:block}
 figure{margin:20px 0}
 figure img{width:100%; border:1px solid var(--line); border-radius:10px; display:block}
 figcaption{color:var(--ink-soft); font-size:14.5px; margin-top:8px}
 .timeline{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:18px 0}
 .timeline div{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px}
-.timeline b{color:var(--accent-deep)}
+.timeline b{color:var(--course-deep)}
 .quiz label{display:block; border:1px solid var(--line); border-radius:10px; padding:11px 13px; margin:8px 0; background:#fff; cursor:pointer}
 .result{display:none; margin-top:14px; padding:14px; border-radius:10px}
 .result.show{display:block; animation:result-in .26s cubic-bezier(0.16, 1, 0.3, 1)}
 @keyframes result-in{from{opacity:0; transform:scale(.97)} to{opacity:1; transform:scale(1)}}
-.stats.flash .stat{background:#dbe9f6; transition:background-color .3s ease}
-.result.pass{background:#eaf5ef}.result.fail{background:#fdf0ec}
+.stats.flash .stat{background:#e9def7; transition:background-color .3s ease}
+.result.pass{background:var(--olive-bg)}.result.fail{background:#f3e6f7}
 footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft); font-size:15px}
 @media(max-width:960px){
   .layout{grid-template-columns:1fr}
@@ -154,6 +152,25 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
   <section id="start">
     <h1>서버를 켜는 것이 아니라,<br>증명을 남기는 실습</h1>
     <p class="lead">이 과제의 핵심은 인스턴스 한 대를 띄우는 일이 아니야. 루트 대신 실습 사용자로 접속했고, 내 IP에서만 들어오게 막았고, 응답 코드를 보고도 과장하지 않았고, 마지막에 남긴 자원이 없는지 다시 조회했어.</p>
+    <figure class="course-map" aria-hidden="true">
+      <svg viewBox="0 0 1120 170" width="100%" role="presentation">
+        <rect width="1120" height="170" fill="#fbfaf3"/>
+        <g fill="none" stroke="#8a6d4b" stroke-opacity="0.35"><circle cx="180" cy="40" r="26"/><circle cx="180" cy="40" r="48"/><circle cx="960" cy="150" r="24"/><circle cx="960" cy="150" r="46"/></g>
+        <ellipse cx="430" cy="150" rx="130" ry="22" fill="#c9d6a8" opacity="0.8"/>
+        <ellipse cx="820" cy="30" rx="120" ry="18" fill="#f2e6a2" opacity="0.8"/>
+        <path d="M80 100 C 200 40, 320 150, 440 80 S 680 40, 800 110 S 1000 60, 1050 90" fill="none" stroke="#7a3ea8" stroke-width="4" stroke-linecap="round"/>
+        <g font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#5e2c86" text-anchor="middle">
+          <circle cx="80" cy="100" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="80" y="106">1</text><text x="80" y="150" font-size="14" fill="#1d2a1e">리전</text>
+          <circle cx="230" cy="68" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="230" y="74">2</text><text x="230" y="118" font-size="14" fill="#1d2a1e">신분</text>
+          <circle cx="390" cy="118" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="390" y="124">3</text><text x="390" y="168" font-size="14" fill="#1d2a1e">접속</text>
+          <circle cx="550" cy="72" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="550" y="78">4</text><text x="550" y="122" font-size="14" fill="#1d2a1e">200</text>
+          <circle cx="710" cy="96" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="710" y="102">5</text><text x="710" y="146" font-size="14" fill="#1d2a1e">키</text>
+          <circle cx="860" cy="112" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="860" y="118">6</text><text x="860" y="162" font-size="14" fill="#1d2a1e">분류</text>
+          <circle cx="1010" cy="84" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="1010" y="90">7</text><text x="1010" y="134" font-size="14" fill="#1d2a1e">재조회</text>
+        </g>
+      </svg>
+      <figcaption>코스 지도 — 일곱 통제점(D1–D7)을 보라색 코스가 잇는다. 아래 판단 지도에서 번호를 눌러 각 통제점을 확인해.</figcaption>
+    </figure>
     <p><span class="stamp blue">실습 완료 · 2026-12-21</span></p>
     <hr class="rule">
     <div class="flow" aria-label="실습 연결 구조">
@@ -349,7 +366,7 @@ $ python3 call_once.py "한 문장으로 자기소개를 써 주세요"
     <p style="margin:0"><a href="#decisions">다음: 판단 지도 →</a></p>
   </div>
   <div class="box">
-    <h3>확인 도장</h3>
+    <h3>지도 범례</h3>
     <p><span class="stamp blue">확인됨</span> 실행 출력 원문으로 뒷받침됨</p>
     <p><span class="stamp">미확인</span> 외부 접속처럼 확인하지 않은 것</p>
     <p style="font-size:15px">기록되지 않은 시각이나 재현 조건은 이 페이지에도 넣지 않았어.</p>
