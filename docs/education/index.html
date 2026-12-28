@@ -89,7 +89,7 @@ aside.rail{position:sticky; top:84px; align-self:start; display:grid; gap:14px}
 .allview .card h3{font-size:18px}
 .allview .card p{margin:6px 0}
 .allview .lim{color:var(--course-deep)}
-.detail{border:1px solid var(--line); border-left:6px solid var(--course); border-radius:var(--radius); background:#fff; padding:24px 26px}
+.detail{scroll-margin-top:84px; border:1px solid var(--line); border-left:6px solid var(--course); border-radius:var(--radius); background:#fff; padding:24px 26px}
 .detail.swap{animation:detail-in .24s cubic-bezier(0.16, 1, 0.3, 1)}
 @keyframes detail-in{from{opacity:.35; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
 .detail .limit{border-top:1px dashed var(--line); margin-top:18px; padding-top:14px}
@@ -463,7 +463,7 @@ phases.forEach(ph=>{
     b.setAttribute('aria-selected', i===0 ? 'true' : 'false');
     b.setAttribute('aria-controls','detail'); b.setAttribute('aria-label', d.id+' '+d.short);
     b.textContent = d.id+' · '+d.short;
-    b.addEventListener('click', ()=>selectDecision(i));
+    b.addEventListener('click', ()=>selectDecision(i, true));
     row.appendChild(b); tabBtns[i]=b;
   });
   wrap.appendChild(label); wrap.appendChild(row); tabsEl.appendChild(wrap);
@@ -472,7 +472,7 @@ tabsEl.addEventListener('keydown', e=>{
   if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return;
   const cur = tabBtns.findIndex(b=>b.getAttribute('aria-selected')==='true');
   let next = e.key==='Home' ? 0 : e.key==='End' ? decisions.length-1 : (cur + (e.key==='ArrowRight'?1:-1) + decisions.length) % decisions.length;
-  e.preventDefault(); selectDecision(next); tabBtns[next].focus();
+  e.preventDefault(); selectDecision(next, true); tabBtns[next].focus();
 });
 function renderEvidence(dd, d){
   dd.innerHTML='';
@@ -483,7 +483,7 @@ function renderEvidence(dd, d){
     if(idx < d.evidence.length-1) dd.appendChild(document.createTextNode(' · '));
   });
 }
-function selectDecision(i){
+function selectDecision(i, scroll){
   tabBtns.forEach((el,idx)=>{
     el.setAttribute('aria-selected', idx===i ? 'true':'false');
     el.tabIndex = idx===i ? 0 : -1;
@@ -506,9 +506,13 @@ function selectDecision(i){
   const nextLink = document.getElementById('nextLink');
   if(next >= 0){ nextLink.href='#decisions'; nextLink.textContent = '다음: ' + decisions[next].id + ' ' + decisions[next].short + ' →'; }
   else { nextLink.href='#quiz'; nextLink.textContent = '다음: 퀴즈 →'; }
+  if(scroll){
+    const r = detail.getBoundingClientRect();
+    if(r.bottom > window.innerHeight || r.top < 0) detail.scrollIntoView({behavior:'smooth', block:'start'});
+  }
 }
 document.querySelectorAll('.course-map .node').forEach(n=>{
-  const go = ()=>{ selectDecision(Number(n.dataset.i)); document.getElementById('decisions').scrollIntoView({behavior:'smooth'}); };
+  const go = ()=>{ selectDecision(Number(n.dataset.i), true); };
   n.addEventListener('click', go);
   n.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); go(); } });
 });
@@ -613,8 +617,7 @@ document.getElementById('quizForm').addEventListener('submit', gradeQuiz);
 document.getElementById('quizForm').addEventListener('click', e=>{
   const jump = e.target.closest('.qjump');
   if(!jump) return;
-  selectDecision(Number(jump.dataset.i));
-  document.getElementById('decisions').scrollIntoView({behavior:'smooth'});
+  selectDecision(Number(jump.dataset.i), true);
 });
 document.getElementById('quizReset').addEventListener('click', ()=>{
   const form = document.getElementById('quizForm');
