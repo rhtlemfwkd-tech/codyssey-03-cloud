@@ -89,11 +89,22 @@ aside.rail{position:sticky; top:84px; align-self:start; display:grid; gap:14px}
 .allview .card h3{font-size:18px}
 .allview .card p{margin:6px 0}
 .allview .lim{color:var(--course-deep)}
-.detail{scroll-margin-top:84px; border:1px solid var(--line); border-left:6px solid var(--course); border-radius:var(--radius); background:#fff; padding:24px 26px}
-.detail.swap{animation:detail-in .24s cubic-bezier(0.16, 1, 0.3, 1)}
+.detail{position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(29,42,30,.55)}
+.detail.open{display:flex}
+.detail-card{width:min(720px,100%); max-height:calc(100dvh - 40px); overflow:auto; border:1px solid var(--line); border-left:6px solid var(--course); border-radius:var(--radius); background:#fff; padding:24px 26px}
+.detail-head{display:flex; gap:12px; align-items:flex-start; justify-content:space-between; position:sticky; top:-24px; background:#fff; padding:24px 0 12px; margin:-24px -26px 0; padding-left:26px; padding-right:26px; z-index:1}
+.detail-head h3{margin:0; font-size:23px}
+.detail-nav{display:flex; gap:10px; justify-content:space-between; margin:20px -26px 0; padding:16px 26px 24px; border-top:1px dashed var(--line); position:sticky; bottom:-24px; background:#fff; z-index:1}
+.detail.swap .detail-card{animation:detail-in .24s cubic-bezier(0.16, 1, 0.3, 1)}
 @keyframes detail-in{from{opacity:.35; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
-.detail .limit{border-top:1px dashed var(--line); margin-top:18px; padding-top:14px}
-.detail .limit b{color:var(--course-deep)}
+.detail-card .limit{border-top:1px dashed var(--line); margin-top:18px; padding-top:14px}
+.detail-card .limit b{color:var(--course-deep)}
+@media(max-width:640px){
+  .detail{padding:0}
+  .detail-card{width:100%; max-height:100dvh; border-radius:0; border-left:0; padding:24px 18px}
+  .detail-head{margin:-24px -18px 0; padding-left:18px; padding-right:18px}
+  .detail-nav{margin:20px -18px 0; padding:16px 18px 24px}
+}
 code:not(pre code){background:rgba(122,62,168,.09); padding:1px 5px; border-radius:5px; font-size:.92em}
 pre{background:var(--code-bg); color:#eef2e6; padding:16px; border-radius:10px; overflow:auto; font-size:14.5px; line-height:1.6}
 table{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:15.5px}
@@ -225,16 +236,25 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
     <div class="tabs" id="tabs" role="tablist" aria-label="실습 판단"></div>
     <p><button class="secondary" id="allBtn" type="button" aria-expanded="false">전체 7개 한눈에 보기</button></p>
     <div class="allview" id="allDecisions" hidden></div>
-    <div class="detail" id="detail" role="tabpanel" aria-labelledby="dTitle" aria-live="polite">
-      <h3 id="dTitle"></h3>
-      <dl class="kv">
-        <dt>문제</dt><dd id="dProblem"></dd>
-        <dt>제약</dt><dd id="dConstraint"></dd>
-        <dt>결정</dt><dd id="dDecision"></dd>
-        <dt>왜?</dt><dd id="dWhy"></dd>
-        <dt>근거</dt><dd id="dWhere"></dd>
-      </dl>
-      <p class="limit"><b>한계</b> · <span id="dLimit"></span></p>
+    <div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-live="polite">
+      <div class="detail-card">
+        <div class="detail-head">
+          <h3 id="dTitle"></h3>
+          <button class="secondary" id="detailClose" type="button" aria-label="상세 닫기">닫기 ✕</button>
+        </div>
+        <dl class="kv">
+          <dt>문제</dt><dd id="dProblem"></dd>
+          <dt>제약</dt><dd id="dConstraint"></dd>
+          <dt>결정</dt><dd id="dDecision"></dd>
+          <dt>왜?</dt><dd id="dWhy"></dd>
+          <dt>근거</dt><dd id="dWhere"></dd>
+        </dl>
+        <p class="limit"><b>한계</b> · <span id="dLimit"></span></p>
+        <div class="detail-nav">
+          <button class="secondary" id="prevBtn" type="button">← 이전 판단</button>
+          <button class="secondary" id="nextBtn" type="button">다음 판단 →</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -483,7 +503,8 @@ function renderEvidence(dd, d){
     if(idx < d.evidence.length-1) dd.appendChild(document.createTextNode(' · '));
   });
 }
-function selectDecision(i, scroll){
+function selectDecision(i, open){
+  currentDecision = i;
   tabBtns.forEach((el,idx)=>{
     el.setAttribute('aria-selected', idx===i ? 'true':'false');
     el.tabIndex = idx===i ? 0 : -1;
@@ -506,11 +527,24 @@ function selectDecision(i, scroll){
   const nextLink = document.getElementById('nextLink');
   if(next >= 0){ nextLink.href='#decisions'; nextLink.textContent = '다음: ' + decisions[next].id + ' ' + decisions[next].short + ' →'; }
   else { nextLink.href='#quiz'; nextLink.textContent = '다음: 퀴즈 →'; }
-  if(scroll){
-    const r = detail.getBoundingClientRect();
-    if(r.bottom > window.innerHeight || r.top < 0) detail.scrollIntoView({behavior:'smooth', block:'start'});
+  if(open){
+    detail.classList.add('open');
+    if(lastFocused !== document.activeElement) lastFocused = document.activeElement;
+    document.getElementById('detailClose').focus();
   }
 }
+let currentDecision = 0;
+let lastFocused = null;
+const detailEl = document.getElementById('detail');
+function closeDetail(){
+  detailEl.classList.remove('open');
+  if(lastFocused && document.contains(lastFocused)) lastFocused.focus();
+}
+document.getElementById('detailClose').addEventListener('click', closeDetail);
+detailEl.addEventListener('click', e=>{ if(e.target === detailEl) closeDetail(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && detailEl.classList.contains('open')) closeDetail(); });
+document.getElementById('prevBtn').addEventListener('click', ()=>selectDecision((currentDecision - 1 + decisions.length) % decisions.length, true));
+document.getElementById('nextBtn').addEventListener('click', ()=>selectDecision((currentDecision + 1) % decisions.length, true));
 document.querySelectorAll('.course-map .node').forEach(n=>{
   const go = ()=>{ selectDecision(Number(n.dataset.i), true); };
   n.addEventListener('click', go);
