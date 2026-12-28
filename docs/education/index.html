@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코디세이 3차 교육 사이트 — 클라우드 실습의 판단 기록</title>
+<meta name="description" content="IAM, EC2, 보안 그룹, nginx, 환경변수, 정리와 과금: 클라우드 실습의 일곱 판단을 근거와 한계와 함께 설명하는 교육 페이지">
+<style>
+:root{
+  --paper:#e9eef2; --sheet:#fbfaf6; --ink:#12212e; --ink-soft:#3c5062;
+  --accent:#0f5fa8; --accent-deep:#0b4a86; --stamp:#c13b22; --line:#b9c7d1;
+  --ok:#1e6b4a; --warn-bg:#fdf3e3; --code-bg:#12212e; --radius:14px;
+  --measure:72ch;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;
+  font-size:17px; line-height:1.8;
+  background:
+    linear-gradient(rgba(15,95,168,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,95,168,.07) 1px, transparent 1px),
+    var(--paper);
+  background-size:28px 28px;
+}
+::selection{background:#bcd6ef}
+a{color:var(--accent-deep); text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:4px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+nav{
+  position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:6px 20px; align-items:center;
+  padding:12px 22px; background:rgba(18,33,46,.97); color:#fff;
+}
+nav b{letter-spacing:.02em; margin-right:8px}
+nav a{color:#cfe1f0; text-decoration:none; font-size:15px; padding:4px 2px}
+nav a:hover{color:#fff; text-decoration:underline}
+.wrap{max-width:1120px; margin:auto; padding:0 22px}
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 240px; gap:32px; padding:44px 0 70px}
+article{background:var(--sheet); border:1px solid var(--line); border-radius:var(--radius); padding:40px 44px; box-shadow:0 12px 32px rgba(18,33,46,.08)}
+h1{font-size:clamp(34px,5vw,54px); line-height:1.15; margin:10px 0 16px; text-wrap:balance}
+h2{font-size:30px; line-height:1.3; margin:0 0 10px; text-wrap:balance}
+h3{margin:0 0 8px; font-size:21px}
+.lead{font-size:19px; color:var(--ink-soft); max-width:var(--measure)}
+.rule{border:0; border-top:2px solid var(--ink); margin:28px 0}
+section{margin:52px 0}
+section:first-child{margin-top:0}
+.sub{color:var(--ink-soft); max-width:var(--measure); margin:0 0 20px}
+.stamp{
+  display:inline-block; border:2px solid var(--stamp); color:var(--stamp); font-weight:900;
+  letter-spacing:.06em; padding:3px 10px; border-radius:6px; transform:rotate(-2deg);
+  background:rgba(193,59,34,.06); font-size:14px;
+}
+.stamp.blue{border-color:var(--accent); color:var(--accent); background:rgba(15,95,168,.07); transform:rotate(-1deg)}
+.note{border:1px solid var(--line); background:var(--warn-bg); border-radius:10px; padding:16px 18px; margin:18px 0}
+.note b{color:#7a4d06}
+.note.ok{background:#eaf5ef}
+.note.ok b{color:var(--ok)}
+dl.kv{display:grid; grid-template-columns:96px 1fr; gap:10px 16px; margin:0}
+dl.kv dt{font-weight:800; color:var(--accent-deep)}
+dl.kv dd{margin:0}
+aside.rail{position:sticky; top:84px; align-self:start; display:grid; gap:14px}
+.rail .box{background:var(--sheet); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px}
+.rail h3{font-size:16px; margin-bottom:8px}
+.rail ul{margin:0; padding-left:18px; font-size:15px; line-height:1.65}
+.rail .progress{height:8px; background:#dbe5ec; border-radius:99px; overflow:hidden}
+.rail .progress i{display:block; height:100%; width:12.5%; background:var(--accent); transition:width .4s ease}
+.tabs{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px}
+.tabs button{
+  border:1px solid var(--line); background:#fff; border-radius:999px; padding:9px 14px; cursor:pointer;
+  font:inherit; font-size:15px; font-weight:800; color:var(--ink);
+}
+.tabs button[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+.tabs button:hover{border-color:var(--accent)}
+.detail{border:1px solid var(--line); border-radius:var(--radius); background:#fff; padding:24px 26px}
+.detail .limit{border-top:1px dashed var(--line); margin-top:18px; padding-top:14px}
+.detail .limit b{color:var(--stamp)}
+pre{background:var(--code-bg); color:#e6eef6; padding:16px; border-radius:10px; overflow:auto; font-size:14.5px; line-height:1.6}
+table{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:15.5px}
+th,td{padding:11px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+th{background:#eef3f8}
+.table-scroll{overflow-x:auto}
+.flow{display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:10px; align-items:stretch; margin:18px 0}
+.flow .cell{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px}
+.flow .arrow{align-self:center; font-weight:900; color:var(--accent); font-size:22px}
+.demo{border:1px solid var(--line); border-radius:var(--radius); background:#fff; padding:22px}
+.demo .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0}
+button.primary{background:var(--accent); color:#fff; border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:800; cursor:pointer}
+button.primary:hover{background:var(--accent-deep)}
+button.secondary{background:#e2eaf1; border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:800; cursor:pointer}
+button:disabled{opacity:.55; cursor:default}
+input[type="text"]{font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; min-width:min(320px,100%)}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0}
+.stat{background:#eef3f8; border-radius:12px; padding:14px}
+.big{font-size:19px; font-weight:800; margin:0 0 6px}
+.stat b{display:block; font-size:22px; word-break:break-all}
+.stat span{color:var(--ink-soft); font-size:14px}
+video{width:100%; border-radius:var(--radius); border:1px solid var(--line); background:#eef3f8; display:block}
+figure{margin:20px 0}
+figure img{width:100%; border:1px solid var(--line); border-radius:10px; display:block}
+figcaption{color:var(--ink-soft); font-size:14.5px; margin-top:8px}
+.timeline{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:18px 0}
+.timeline div{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px}
+.timeline b{color:var(--accent-deep)}
+.quiz label{display:block; border:1px solid var(--line); border-radius:10px; padding:11px 13px; margin:8px 0; background:#fff; cursor:pointer}
+.result{display:none; margin-top:14px; padding:14px; border-radius:10px}
+.result.show{display:block}
+.result.pass{background:#eaf5ef}.result.fail{background:#fdf0ec}
+footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft); font-size:15px}
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr}
+  aside.rail{position:static; grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr}
+  .flow .arrow{transform:rotate(90deg); justify-self:center}
+  .timeline{grid-template-columns:1fr 1fr}
+  article{padding:28px 22px}
+}
+@media(max-width:560px){
+  aside.rail,.stats,.timeline{grid-template-columns:1fr}
+  dl.kv{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+<nav aria-label="교육 사이트 메뉴">
+  <b>코디세이 3차 교육 사이트</b>
+  <a href="#start">시작</a><a href="#decisions">판단 지도</a><a href="#flow">자원 흐름</a>
+  <a href="#server">서버 응답</a><a href="#mask">키 마스킹</a><a href="#cleanup">정리·과금</a><a href="#quiz">퀴즈</a>
+</nav>
+
+<div class="wrap">
+<div class="layout">
+<article>
+  <section id="start">
+    <h1>서버를 켜는 것이 아니라,<br>증명을 남기는 실습</h1>
+    <p class="lead">이 과제의 핵심은 인스턴스 한 대를 띄우는 일이 아니야. 루트 대신 실습 사용자로 접속했고, 내 IP에서만 들어오게 막았고, 응답 코드를 보고도 과장하지 않았고, 마지막에 남긴 자원이 없는지 다시 조회했어.</p>
+    <p><span class="stamp blue">실습 완료 · 2026-12-21</span></p>
+    <hr class="rule">
+    <div class="flow" aria-label="실습 연결 구조">
+      <div class="cell"><p class="big">계정</p><p><code>practice-user</code>의 로컬 프로필로 신분을 확인한다.</p></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="cell"><p class="big">키</p><p>로컬 홈의 <code>~/codyssey-03.pem</code>을 권한 <code>400</code>으로 잠근다.</p></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="cell"><p class="big">접속</p><p>보안 그룹 <code>/32</code> 규칙으로 SSH 접속을 확인한다.</p></div>
+    </div>
+    <div class="note">
+      <b>한계부터 먼저.</b> 웹 서버는 인스턴스 내부 <code>localhost</code>에서만 <code>HTTP/1.1 200 OK</code>를 확인했어. 외부 접속은 검증하지 않았고, 보안 그룹에도 80번 포트를 열지 않았어. 이 페이지도 그 사실을 그대로 유지해.
+    </div>
+    <p>아래 일곱 판단을 눌러 보면서, 각 결정의 문제·제약·결정·한계와 근거 위치를 확인해 봐. 모르면 먼저 네 생각을 말해 보고, 그다음 설명을 펼쳐 봐.</p>
+  </section>
+
+  <section id="decisions">
+    <h2>판단 지도 — 하나씩 눌러봐</h2>
+    <p class="sub">각 결정은 “무엇을 만들까?”가 아니라 “무엇을 막을까?”에서 시작해. 실습 기록(<code>docs/run-log.md</code>, <code>docs/cleanup-checklist.md</code>, <code>docs/troubleshooting.md</code>)에 남긴 사실만 썼어.</p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="실습 판단"></div>
+    <div class="detail" id="detail" role="tabpanel">
+      <h3 id="dTitle"></h3>
+      <dl class="kv">
+        <dt>문제</dt><dd id="dProblem"></dd>
+        <dt>제약</dt><dd id="dConstraint"></dd>
+        <dt>결정</dt><dd id="dDecision"></dd>
+        <dt>왜?</dt><dd id="dWhy"></dd>
+        <dt>근거</dt><dd id="dWhere"></dd>
+      </dl>
+      <p class="limit"><b>한계</b> · <span id="dLimit"></span></p>
+    </div>
+  </section>
+
+  <section id="flow">
+    <h2>자원 흐름 — 직접 만들고, 따라온 것은 구분한다</h2>
+    <p class="sub">정리할 때 빠뜨리는 것은 대개 “내가 만든 것”이 아니라 인스턴스와 함께 따라온 것이야. 실행 조작마다 직접 생성과 동반 생성을 나눠 봐.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>조작</th><th>직접 생성</th><th>동반 생성 (자동)</th></tr></thead>
+      <tbody>
+        <tr><td>인스턴스 실행 <code>RunInstances</code></td><td>EC2 인스턴스 <code>i-0931756b91486eaf4</code></td><td>루트 EBS 볼륨, 공인 IPv4 주소 자동 할당</td></tr>
+        <tr><td>키페어 생성</td><td>키페어 <code>codyssey-03</code></td><td>없음</td></tr>
+        <tr><td>보안 그룹 생성·규칙 추가</td><td>보안 그룹 <code>sg-07ec9a521da1626a7</code>, SSH 규칙 <code>sgr-0b2b168b9afe06394</code></td><td>없음</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="timeline" aria-label="실습 타임라인">
+      <div><b>16:26</b><br><code>practice-user</code> 생성, 정책 3개 부여</div>
+      <div><b>16:47</b><br>인스턴스 생성, 공인 IP <code>13.211.111.172</code></div>
+      <div><b>17:46</b><br>nginx 설치, 내부 200 확인 · AI API 1회 호출</div>
+      <div><b>18:08</b><br>재시작 후 새 공인 IP <code>3.25.122.22</code></div>
+      <div><b>18:13</b><br>인스턴스 종료, 키페어·보안 그룹 삭제, 재조회</div>
+    </div>
+    <div class="demo">
+      <h3>껐다 켜면 무엇이 바뀌나 — 기록 기반 시뮬레이션</h3>
+      <p class="sub">버튼은 실제 AWS를 다시 실행하지 않아. 2026-12-21에 기록한 정지·재시작 결과를 그대로 보여주는 연습이야.</p>
+      <div class="stats">
+        <div class="stat"><span>상태</span><b id="simState">running</b></div>
+        <div class="stat"><span>공인 IPv4 주소</span><b id="simIp">13.211.111.172</b></div>
+        <div class="stat"><span>내부 웹 응답</span><b id="simWeb">HTTP/1.1 200 OK</b></div>
+      </div>
+      <div class="row">
+        <button class="primary" id="stopBtn" type="button">정지하기</button>
+        <button class="secondary" id="startBtn" type="button" disabled>다시 켜기</button>
+      </div>
+      <p class="sub" id="simMsg">고정 IP가 없으면 다시 켤 때마다 새 주소가 할당돼. EBS 디스크에 설치한 nginx는 그대로 남아 있어.</p>
+    </div>
+  </section>
+
+  <section id="server">
+    <h2>서버 응답 — 200은 어디까지 증명하나</h2>
+    <p>스크립트 <code>scripts/setup-nginx.sh</code>는 Ubuntu 22.04 LTS를 골랐으므로 <code>apt-get</code>으로 패키지를 갱신하고 설치한 뒤, 응답 페이지를 쓰고 <code>nginx</code>를 켜서 마지막에 <code>curl -I http://localhost</code>로 확인해.</p>
+    <pre>$ bash scripts/setup-nginx.sh
+# apt-get update → apt-get install -y nginx curl
+# → /var/www/html/index.html 작성 → systemctl enable --now nginx
+# → curl -I http://localhost
+HTTP/1.1 200 OK
+Server: nginx/1.18.0 (Ubuntu)
+Content-Type: text/html
+Content-Length: 166</pre>
+    <div class="note ok"><b>보장하는 것:</b> 그 순간 인스턴스 내부에서 nginx가 localhost에 HTML 응답을 돌려줬다는 것뿐이야.</div>
+    <div class="note"><b>보장하지 않는 것:</b> 외부 인터넷에서 접속 가능함, 페이지 내용의 적합성이나 보안, 다른 포트 동작, 이후에도 계속 켜져 있음. 이 응답만으로 “웹 서비스가 공개됐다”고 쓰면 과장이야.</div>
+    <figure>
+      <img src="../screenshots/guide-3.png" alt="웹 서버 HTTP 200 확인 캡처" loading="lazy">
+      <figcaption>웹 서버 확인 캡처. 원문 출력은 <a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md">docs/run-log.md §3</a>에 있어.</figcaption>
+    </figure>
+  </section>
+
+  <section id="mask">
+    <h2>키 마스킹 — 더미 값도 값이다</h2>
+    <p>로컬 모델 서버는 인증을 요구하지 않았어. 그래도 기록에는 실제 값이든 더미 값이든 <code>****</code>만 남기는 규칙을 정했어. 코드에도 키를 넣지 않고, 현재 셸 세션의 환경변수에만 설정했어.</p>
+    <pre>$ export AI_API_URL=http://127.0.0.1:8087/v1/chat/completions
+$ export AI_API_MODEL=muse-glimmer-1.5
+$ export AI_API_KEY=****
+$ python3 call_once.py "한 문장으로 자기소개를 써 주세요"
+[상태 코드] 200</pre>
+    <div class="demo">
+      <h3>직접 해보기</h3>
+      <p class="sub">아래 입력란에 아무 값을 넣고 표시해 봐. 화면에는 길이와 함께 가림 표기만 남아.</p>
+      <div class="row">
+        <input type="text" id="keyInput" placeholder="예: test-value" aria-label="마스킹 연습용 입력 값" autocomplete="off">
+        <button class="primary" id="maskBtn" type="button">마스킹 표시</button>
+      </div>
+      <pre id="maskOut">$ export AI_API_KEY=****</pre>
+    </div>
+  </section>
+
+  <section id="cleanup">
+    <h2>정리·과금 — 삭제 명령이 아니라 재조회가 증거다</h2>
+    <p class="sub">인스턴스 종료만으로 끝내지 않았어. 키페어와 보안 그룹을 따로 삭제하고 <code>describe-*</code>로 다시 조회했어.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>자원</th><th>정리 전</th><th>정리 후 조회</th></tr></thead>
+      <tbody>
+        <tr><td>EC2 인스턴스</td><td><code>running</code></td><td>상태 <code>terminated</code></td></tr>
+        <tr><td>키페어</td><td>존재</td><td><code>describe-key-pairs</code> → <code>[]</code></td></tr>
+        <tr><td>EBS 볼륨</td><td>인스턴스에 부착</td><td><code>describe-volumes</code> → <code>[]</code></td></tr>
+        <tr><td>보안 그룹</td><td><code>codyssey-03-sg</code> + SSH 규칙</td><td><code>default</code>만 남음</td></tr>
+        <tr><td>공인 IPv4 주소</td><td>인스턴스에 부착</td><td>종료 상태로 해제</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><span class="stamp">재조회 결과 요약</span> 인스턴스는 종료되고, 키페어와 볼륨은 0개, 보안 그룹은 기본 그룹만, 공인 IP는 해제돼 실습 자원이 추가로 남아 있지 않아.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>자원</th><th>과금 시작</th><th>정지 시</th><th>종료 시</th></tr></thead>
+      <tbody>
+        <tr><td>EC2 인스턴스</td><td>실행 순간부터 초 단위</td><td>인스턴스 요금 정지</td><td>과금 종료</td></tr>
+        <tr><td>EBS 루트 볼륨</td><td>볼륨 생성 시점부터</td><td>계속 과금</td><td>자동 삭제되어 추가 과금 없음</td></tr>
+        <tr><td>공인 IPv4 주소</td><td>실행 중인 인스턴스에 붙어 있는 동안 무료</td><td>해제</td><td>자동 해제</td></tr>
+        <tr><td>키페어·보안 그룹</td><td colspan="3">과금 대상 아님</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>실습 구간(16:47~18:13 KST, 약 1.5시간)의 예상 사용액은 <b>$0.03</b>이었어. 정지는 인스턴스 요금을 멈추지만 EBS는 계속 과금되므로, “껐다”와 “지웠다”를 구분해서 써야 해.</p>
+    <figure>
+      <video controls preload="metadata" poster="../media/cloud-edu-preview.gif">
+        <source src="../media/cloud-edu.mp4" type="video/mp4">
+        브라우저가 동영상을 재생하지 못해. <a href="../media/cloud-edu.mp4">MP4 파일</a>을 직접 열어 봐.
+      </video>
+      <figcaption>교육용 미리보기 영상. 검증한 네 가지 블록 — IAM 최소 권한, EC2와 /32 보안 그룹, nginx와 EBS, 환경변수 AI API — 을 조합한 응용 예시를 보여줘.</figcaption>
+    </figure>
+  </section>
+
+  <section id="quiz">
+    <h2>이해도 퀴즈</h2>
+    <p class="sub">답을 고른 뒤 채점 버튼을 눌러 봐. 틀린 문제는 위 판단 지도에서 다시 눌러 보고, “왜?”를 네 말로 말해 봐.</p>
+    <form id="quizForm">
+      <p><b>1. 200 응답만으로 외부에서 접속 가능하다고 단정할 수 없는 이유는?</b></p>
+      <label><input type="radio" name="q1" value="a"> 80번 포트를 외부에 열지 않고 인스턴스 내부에서만 확인했기 때문</label>
+      <label><input type="radio" name="q1" value="b"> nginx 버전이 낮기 때문</label>
+      <label><input type="radio" name="q1" value="c"> 응답 본문이 짧기 때문</label>
+
+      <p><b>2. 인스턴스를 종료하면 함께 사라지는 자원은?</b></p>
+      <label><input type="radio" name="q2" value="a"> 키페어와 보안 그룹</label>
+      <label><input type="radio" name="q2" value="b"> 루트 EBS 볼륨과 공인 IPv4 주소</label>
+      <label><input type="radio" name="q2" value="c"> IAM 사용자</label>
+
+      <p><b>3. 인증을 요구하지 않는 서버라도 기록에 키 값을 직접 적지 않는 이유는?</b></p>
+      <label><input type="radio" name="q3" value="a"> 더미 값도 실제 비밀과 같은 표기 규칙을 적용해야 일관성을 지키기 때문</label>
+      <label><input type="radio" name="q3" value="b"> 파일 크기가 커지기 때문</label>
+      <label><input type="radio" name="q3" value="c"> 환경변수가 없어서</label>
+
+      <p><b>4. 정지한 인스턴스의 EBS 볼륨 요금은?</b></p>
+      <label><input type="radio" name="q4" value="a"> 인스턴스와 함께 멈춘다</label>
+      <label><input type="radio" name="q4" value="b"> 볼륨이 남아 있는 동안 계속 발생한다</label>
+      <label><input type="radio" name="q4" value="c"> 정지 첫 24시간만 무료다</label>
+      <div style="margin-top:16px"><button class="primary" type="submit">채점하기</button></div>
+    </form>
+    <div class="result" id="quizResult" role="status"></div>
+  </section>
+
+  <section id="checklist">
+    <h2>제출 전 체크리스트</h2>
+    <div class="demo">
+      <ul>
+        <li>계정·키·SSH가 한 섹션에서 연결되는가?</li>
+        <li>200 응답의 보장 범위와 미확인 범위를 나눠 적었는가?</li>
+        <li>키 값은 실제·더미 모두 가림 표기로만 남았는가?</li>
+        <li>직접 생성과 동반 생성을 조작별로 나눴는가?</li>
+        <li>정리 전후를 같은 표에서 비교하고 재조회 결과를 요약했는가?</li>
+        <li>오류마다 원문·조치·결과·반영 위치가 함께 있는가?</li>
+        <li>프라이빗 키가 제출물에 없고, 분실 시 대응을 적었는가?</li>
+      </ul>
+    </div>
+  </section>
+</article>
+
+<aside class="rail" aria-label="읽기 안내">
+  <div class="box">
+    <h3>진행</h3>
+    <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+    <p style="font-size:15px" id="progressText">판단 지도에서 하나를 골라 봐.</p>
+  </div>
+  <div class="box">
+    <h3>확인 도장</h3>
+    <p><span class="stamp blue">확인됨</span> 실행 출력 원문으로 뒷받침됨</p>
+    <p><span class="stamp">미확인</span> 외부 접속처럼 확인하지 않은 것</p>
+    <p style="font-size:15px">기록되지 않은 시각이나 재현 조건은 이 페이지에도 넣지 않았어.</p>
+  </div>
+  <div class="box">
+    <h3>원본 기록</h3>
+    <ul>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md">run-log.md</a></li>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/cleanup-checklist.md">cleanup-checklist.md</a></li>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/troubleshooting.md">troubleshooting.md</a></li>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/README.md">README.md</a></li>
+    </ul>
+  </div>
+</aside>
+</div>
+</div>
+
+<footer>
+  교육용 요약 페이지 · 소스: <code>docs/education/index.html</code> · Pages 활성화는 GitHub 저장소 설정에서 사용자가 직접 수행한다.
+</footer>
+
+<script>
+const decisions = [
+  {id:"D1", title:"서울에서 막히면, 배정된 리전으로 옮긴다", problem:"스펙은 서울(ap-northeast-2)이지만 EC2 조회와 생성이 조직 제한 정책(SCP)에 의해 거부돼.", constraint:"무료 플랜 리전 잠금으로 다른 상용 리전은 쓸 수 없었고, 배정된 리전은 시드니(ap-southeast-2)뿐이었어.", decision:"리전을 ap-southeast-2로 변경하고, 서울과의 차이를 기록에 남겼다", why:"막힌 리전을 반복하지 않고, 배정된 리전에서 같은 실습을 끝내며 차이를 숨기지 않았어.", where:"docs/run-log.md §1 · docs/troubleshooting.md 1번", limit:"시드니에서 성공한 것은 서울에서 가능함을 증명하지 않아. 리전 차이는 그대로 남아."},
+  {id:"D2", title:"루트 대신 실습 사용자로 전환한다", problem:"루트 계정은 계정 삭제와 결제 변경까지 가능해, 실수나 유출 시 피해가 커.", constraint:"새 콘솔에 IAM 사용자 콘솔 비밀번호 설정 화면이 없고, CloudShell 환경 생성도 SCP에 막혀 있어.", decision:"액세스 키를 발급받아 로컬 AWS CLI 프로필 practice-user로 등록하고 sts get-caller-identity로 ARN을 확인했다", why:"권한 3개만 부여한 사용자 신분으로 전환한 뒤, 전환 직후 순서(키페어 → 인스턴스 → SSH)를 그대로 따랐어.", where:"docs/run-log.md §1 · README.md 1단계", limit:"콘솔 로그인과 CloudShell로 확인한 것이 아니야. 로컬 CLI 출력으로만 확인했어."},
+  {id:"D3", title:"접속은 내 IP 한 곳에서만", problem:"SSH 22번 포트를 모든 IP에 열면 외부에서 무작위 접속 시도가 들어와.", constraint:"키 파일은 제출물에 넣을 수 없었고, 분실하면 다시 다운로드할 수 없어.", decision:"보안 그룹에서 내 공인 IP 182.214.95.99/32만 허용하고, 키 파일 권한을 400으로 잠갔다", why:"출처를 한 IP로 좁히고 열쇠를 로컬에만 보관해, 유출 범위를 줄였어.", where:"docs/run-log.md §2 · README.md 2단계", limit:"내 공인 IP가 바뀌면 규칙도 다시 맞춰야 해. /32는 고정된 주소라는 뜻이 아니야."},
+  {id:"D4", title:"200 응답은 내부 확인까지만", problem:"nginx를 설치했다고 해서 웹 서버가 잘 뜨는지는 확인이 필요해.", constraint:"80번 포트를 외부에 열지 않았고, 목적은 방화벽 노출을 줄이는 것이었어.", decision:"인스턴스 내부에서 curl -I http://localhost로 HTTP/1.1 200 OK를 확인했다", why:"외부 노출 없이 설치와 응답만 검증할 수 있었어.", where:"docs/run-log.md §3 · scripts/setup-nginx.sh", limit:"외부 접속 가능함, 페이지 내용의 적합성, 다른 포트 동작을 보장하지 않아."},
+  {id:"D5", title:"키는 환경변수에만, 기록에는 가림 표기", problem:"파이썬 코드에 키를 적으면 공개 저장소에 함께 올라가 노출돼.", constraint:"로컬 모델 서버는 인증을 요구하지 않아 형식만 채울 수 있었지만, 표기 규칙은 실제 비밀과 같아야 해.", decision:"export로 현재 셸 세션에만 설정하고, 문서에는 AI_API_KEY=****로만 남겼다", why:"값이 코드나 문서에 남지 않아 유출 경로를 끊었어.", where:"docs/run-log.md §4 · call_once.py", limit:"셸 기록에 남은 값을 실습 후 확인하고 제거하는 절차까지가 완전한 마무리에 가까워."},
+  {id:"D6", title:"직접 만든 것과 따라온 것을 나눈다", problem:"인스턴스를 종료해도 키페어와 보안 그룹이 남으면 정리가 덜 된 것처럼 보여.", constraint:"루트 EBS 볼륨과 공인 IPv4는 따로 만들지 않고 인스턴스 실행과 함께 생겨.", decision:"조작별로 직접 생성과 동반 생성을 표로 나눴다", why:"종료만으로 사라지는 것과 따로 삭제해야 하는 것을 구분해야 재조회로 확인할 수 있어.", where:"docs/cleanup-checklist.md 자원 목록", limit:"동반 생성 목록은 기록된 조작 범위 안이야. 다른 자동 생성 자원이 생기면 다시 조회해야 해."},
+  {id:"D7", title:"정리 후에는 다시 조회한다", problem:"삭제 명령을 눌렀다고 끝내지 않고, 실제로 남은 자원이 없는지 확인해야 예상치 못한 요금을 막을 수 있어.", constraint:"정지하면 인스턴스 요금은 멈추지만 붙어 있는 EBS 볼륨 요금은 계속 발생해.", decision:"종료 후 describe-*로 인스턴스 상태와 키페어·볼륨 개수를 확인하고 CloudTrail에서 RunInstances와 TerminateInstances를 확인했다", why:"종료와 재조회, 그리고 감사 기록이 삼중으로 맞아야 정리가 끝난 거야.", where:"docs/cleanup-checklist.md · CloudTrail 16:47:13 / 18:13:33 KST", limit:"재조회 결과는 그 시점의 상태야. 이후에 새 자원을 만들면 다시 확인해야 해."}
+];
+const tabsEl = document.getElementById('tabs');
+decisions.forEach((d,i)=>{
+  const b = document.createElement('button');
+  b.type = 'button'; b.setAttribute('role','tab');
+  b.setAttribute('aria-selected', i===0 ? 'true' : 'false');
+  b.textContent = d.id;
+  b.addEventListener('click', ()=>selectDecision(i));
+  tabsEl.appendChild(b);
+});
+function selectDecision(i){
+  [...tabsEl.children].forEach((el,idx)=>el.setAttribute('aria-selected', idx===i ? 'true':'false'));
+  const d = decisions[i];
+  document.getElementById('dTitle').textContent = d.id + '. ' + d.title;
+  document.getElementById('dProblem').textContent = d.problem;
+  document.getElementById('dConstraint').textContent = d.constraint;
+  document.getElementById('dDecision').textContent = d.decision;
+  document.getElementById('dWhy').textContent = d.why;
+  document.getElementById('dWhere').textContent = d.where;
+  document.getElementById('dLimit').textContent = d.limit;
+  document.getElementById('progressBar').style.width = ((i+1)/decisions.length*100) + '%';
+  document.getElementById('progressText').textContent = '판단 ' + d.id + ' — ' + (i+1) + '/' + decisions.length;
+}
+selectDecision(0);
+
+const stopBtn = document.getElementById('stopBtn');
+const startBtn = document.getElementById('startBtn');
+stopBtn.addEventListener('click', ()=>{
+  document.getElementById('simState').textContent = 'stopped';
+  document.getElementById('simIp').textContent = '없음 (정지 시 해제)';
+  document.getElementById('simWeb').textContent = '확인 불가';
+  document.getElementById('simMsg').textContent = '정지 상태에서는 인스턴스 요금은 멈추지만, 붙어 있는 EBS 볼륨 요금은 계속 발생해.';
+  stopBtn.disabled = true; startBtn.disabled = false;
+});
+startBtn.addEventListener('click', ()=>{
+  document.getElementById('simState').textContent = 'running';
+  document.getElementById('simIp').textContent = '3.25.122.22';
+  document.getElementById('simWeb').textContent = 'HTTP/1.1 200 OK';
+  document.getElementById('simMsg').textContent = '새 공인 IP로 다시 접속했고, EBS에 남아 있던 nginx가 다시 200을 돌려줬어. 접속 전에 describe-instances로 현재 IP를 다시 확인해.';
+  stopBtn.disabled = false; startBtn.disabled = true;
+});
+
+document.getElementById('maskBtn').addEventListener('click', ()=>{
+  const v = document.getElementById('keyInput').value;
+  document.getElementById('maskOut').textContent = '$ export AI_API_KEY=****' + (v ? '  # 입력 길이 ' + v.length + '자 — 값은 표시하지 않음' : '');
+});
+
+document.getElementById('quizForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const answers = {q1:'a', q2:'b', q3:'a', q4:'b'};
+  let score = 0;
+  Object.keys(answers).forEach(k=>{ if(new FormData(e.target).get(k) === answers[k]) score++; });
+  const box = document.getElementById('quizResult');
+  box.className = 'result show ' + (score>=3 ? 'pass' : 'fail');
+  box.innerHTML = score===4
+    ? '<b>전부 맞혔어.</b> 완료보다 근거와 한계를 먼저 읽는 습관이 자리 잡았어.'
+    : score>=3
+      ? '<b>' + score + '/4 — 거의 다 왔어.</b> 틀린 문제는 위 판단 지도에서 다시 눌러 보고, “왜?”를 네 말로 말해 봐.'
+      : '<b>' + score + '/4 — 판단 지도부터 다시.</b> 특히 D4(200의 한계)와 D6(직접·동반 생성)을 먼저 눌러 봐.';
+});
+</script>
+</body>
+</html>

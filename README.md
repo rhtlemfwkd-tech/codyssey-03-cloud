@@ -3,6 +3,8 @@
 3단계 미션: 클라우드 계정을 맡은 담당자 입장에서 IAM 실습 사용자로 EC2 인스턴스 1대를 만들고,
 웹 서버 응답과 AI API 호출을 확인한 뒤, 자원을 정리하고 잔존 자원이 없는지까지 검증한 기록입니다.
 
+> **교육용 사이트**: 실습의 일곱 판단을 근거·한계·정리 책임과 함께 설명하는 단일 HTML 페이지 — [https://rhtlemfwkd-tech.github.io/codyssey-03-cloud/education/](https://rhtlemfwkd-tech.github.io/codyssey-03-cloud/education/) (소스: `docs/education/index.html`, Pages 활성화는 GitHub 설정에서 수행)
+
 ## 한눈에 보기 — 이 실습으로 무엇까지 만들 수 있을까요?
 
 ![클라우드 실습 및 실전 응용 교육 영상 미리보기](docs/media/cloud-edu-preview.gif)
@@ -79,7 +81,7 @@
 
 루트 계정은 계정 삭제나 결제 변경까지 모두 가능해서, 실수하거나 키가 유출되면 피해가 큽니다. 그래서 과제에서 요구한 대로 실습에 꼭 필요한 권한 3개(`AmazonEC2FullAccess`, `AWSCloudShellFullAccess`, `AWSCloudTrail_ReadOnlyAccess`)만 부여한 `practice-user`를 따로 만들었습니다.
 
-원래는 콘솔 로그인과 CloudShell로 확인할 계획이었지만, 새 AWS 콘솔 화면에는 IAM 비밀번호 설정 메뉴가 없었고 CloudShell도 조직 제한(SCP)에 막혀 있었습니다. 그래서 `practice-user`의 액세스 키를 발급받아 내 컴퓨터의 AWS CLI 프로필로 등록한 뒤, `aws sts get-caller-identity`로 현재 로그인한 신분(ARN)이 `user/practice-user`인지 확인했습니다.
+원래는 콘솔 로그인과 CloudShell로 확인할 계획이었지만, 새 AWS 콘솔 화면에는 IAM 비밀번호 설정 메뉴가 없었고 CloudShell도 조직 제한(SCP)에 막혀 있었습니다. 그래서 `practice-user`의 액세스 키를 발급받아 내 컴퓨터의 AWS CLI 프로필로 등록한 뒤, `aws sts get-caller-identity`로 현재 로그인한 신분(ARN)이 `user/practice-user`인지 확인했습니다. 전환 직후 순서는 액세스 키 발급 → 로컬 프로필 등록 → 신분 확인 → 키페어 생성 → 인스턴스 생성 → SSH 접속입니다.
 
 ![신분 확인](docs/screenshots/guide-1.png)
 
@@ -88,6 +90,8 @@
 클라우드 자원은 여러 개를 띄워 두면 나중에 정리할 때 빠뜨리기 쉽고 과금 추적도 흐려집니다. 그래서 과제 기준에 맞춰 `t3.micro` 인스턴스 1대와 키페어 1개(`codyssey-03`)만 만들었습니다. 원격 접속(SSH, 22번 포트)을 모든 IP에 열어 두면 외부에서 무작위로 접속을 시도하므로, 보안 그룹에서 내 공인 IP(`182.214.95.99/32`)만 들어오도록 제한했고 키 파일(`~/codyssey-03.pem`)도 `chmod 400`으로 본인만 읽게 잠갔습니다.
 
 스펙은 서울 리전(`ap-northeast-2`)이었지만 무료 플랜의 리전 잠금(SCP) 때문에 서울에서는 EC2 생성과 조회가 모두 거부됐습니다. 계정에 배정된 시드니 리전(`ap-southeast-2`)에서 인스턴스를 만들고 SSH로 접속해 `hostname`과 `whoami`를 확인했습니다.
+
+프라이빗 키(`~/codyssey-03.pem`)는 콘솔에서 한 번만 다운로드할 수 있어 다시 받을 수 없습니다. 그래서 키 파일은 제출물에 넣지 않고 로컬 홈에만 보관한 뒤 권한을 `400`으로 잠갔으며, 분실하면 원본을 복원할 수 없으므로 해당 키페어를 삭제하고 새 키페어를 발급해 접속 수단을 다시 마련해야 합니다.
 
 ![가상 서버 생성과 SSH 접속](docs/screenshots/guide-2.png)
 
@@ -99,7 +103,7 @@
 
 ### 4. AI에게 한 번 물어봅니다
 
-API 키를 파이썬 코드에 그대로 적으면 GitHub 같은 공개 저장소에 올릴 때 키가 그대로 노출됩니다. 이를 막기 위해 키와 주소는 `export` 명령으로 현재 터미널의 환경변수에만 넣고, 외부 패키지를 설치하지 않도록 파이썬 기본 라이브러리(`urllib`)만 쓴 `call_once.py`로 호출했습니다.
+API 키를 파이썬 코드에 그대로 적으면 GitHub 같은 공개 저장소에 올릴 때 키가 그대로 노출됩니다. 이를 막기 위해 키와 주소는 `export` 명령으로 현재 터미널의 환경변수에만 넣고, 외부 패키지를 설치하지 않도록 파이썬 기본 라이브러리(`urllib`)만 쓴 `call_once.py`로 호출했습니다. 기록에는 `AI_API_KEY=****`처럼 가림 표기만 남겼습니다.
 
 호출 대상인 로컬 모델 서버(`127.0.0.1:8087`)는 내 PC 안에서만 떠 있어서 AWS 인스턴스에서는 접근할 수 없었습니다. 그래서 같은 환경변수 방식으로 호스트 터미널에서 실행해 상태 코드 `200`과 답변 원문을 확인했습니다.
 
