@@ -20,7 +20,17 @@ $ aws sts get-caller-identity --profile practice-user --region ap-northeast-2
 - 사용자 ARN(AWS 안에서 사용자를 구분하는 고유 주소): `arn:aws:iam::703655428113:user/practice-user`
 - 비고: 새 콘솔 빌드에는 IAM 사용자 콘솔 비밀번호 설정 화면이 없고 CloudShell 환경 생성은 조직 SCP(상위 제한 정책, `cloudshell:CreateEnvironment` explicit deny)로 막혀 있어, 액세스 키와 로컬 AWS CLI로 신분을 확인했습니다. CloudShell이 아니라 로컬 터미널에서 실행한 출력입니다.
 
+전환 직후 작업 순서 (기록된 순서대로):
+
+1. `practice-user` 액세스 키 발급 후 로컬 AWS CLI 프로필 `practice-user`에 등록
+2. `aws sts get-caller-identity`로 ARN이 `user/practice-user`인지 확인
+3. 키페어 `codyssey-03` 생성 (2026-12-21 16:40 KST)
+4. 인스턴스 생성 (2026-12-21 16:47 KST)
+5. 키 파일로 SSH 접속해 `hostname`·`whoami` 확인
+
 ## 2. 인스턴스 생성과 키페어 접속
+
+계정·키·SSH 연결 (한 줄 요약): IAM 사용자 `practice-user`(`arn:aws:iam::703655428113:user/practice-user`)의 로컬 프로필로 AWS CLI를 실행하고, 로컬 홈의 키 파일 `~/codyssey-03.pem`(권한 `400`)로 `ubuntu@<공인 IPv4 주소>`에 SSH 접속하는 구조입니다. 아래 항목은 이 연결의 각 부분을 나눠 기록한 것입니다.
 
 - 인스턴스 유형: `t3.micro`
 - 운영체제: Ubuntu 22.04 LTS (AMI `ami-04de595c02fbaef23`)
@@ -76,8 +86,13 @@ $ aws ec2 authorize-security-group-ingress --group-id sg-07ec9a521da1626a7 \
 
 실행 스크립트: `scripts/setup-nginx.sh` (인스턴스 내부에서 실행)
 
+OS 선택과 설치 순서: §2에서 Ubuntu 22.04 LTS AMI를 골랐으므로 패키지 관리자로 `apt-get`을 썼습니다. 순서는 패키지 목록 갱신 → `nginx`·`curl` 설치 → 응답 페이지 작성 → `nginx` 기동 → `curl -I http://localhost` 확인입니다. Amazon Linux 2023이면 `apt-get`만 `dnf`로 바꿔 같은 순서로 실행합니다.
+
 ```text
-$ curl -I http://localhost
+$ bash scripts/setup-nginx.sh
+# 스크립트 내부 순서: apt-get update → apt-get install -y nginx curl
+#   → /var/www/html/index.html 작성 → systemctl enable --now nginx
+#   → curl -I http://localhost (아래 응답)
 HTTP/1.1 200 OK
 Server: nginx/1.18.0 (Ubuntu)
 Date: Mon, 21 Dec 2026 08:46:44 GMT
@@ -89,16 +104,23 @@ ETag: "6b28e774-a6"
 Accept-Ranges: bytes
 ```
 
-인스턴스 내부에서 실행했습니다. 외부 HTTP 80/tcp는 보안 그룹에 열어 두지 않고 `curl -I http://localhost`로만 확인했습니다.
+인스턴스 내부에서 실행했습니다. 외부 HTTP 80/tcp는 보안 그룹에 열어 두지 않고 `curl -I http://localhost`로만 확인했습니다. 외부 접속 검증은 수행하지 않았습니다. 방화벽 노출을 줄이는 것이 목적이었으므로, 외부에서 접속 가능한지를 확인하는 것이 아니라 인스턴스 안에서 서버가 응답하는지를 확인한 것입니다.
+
+`HTTP/1.1 200 OK`가 보장하는 것과 보장하지 않는 것:
+
+- 보장: 그 순간 인스턴스 내부에서 `nginx`가 `localhost`에 `text/html` 응답(`Content-Length: 166`)을 돌려줬다는 것뿐입니다.
+- 보장하지 않음: 외부 인터넷에서 접속 가능함, 페이지 내용의 적합성이나 보안, 다른 포트·프로토콜의 동작, 이후에도 계속 켜져 있음. 따라서 이 응답만으로 "웹 서비스가 공개됐다"고 볼 수 없습니다.
 
 ## 4. AI API 호출과 환경변수 키 관리
 
 로컬 모델 서버(`127.0.0.1:8087`)는 인증을 요구하지 않아 `AI_API_KEY`는 형식만 채웠습니다. `export`로 현재 셸 세션의 환경변수에만 설정했고, 파일에는 저장하지 않았습니다. AWS 인스턴스에서는 호스트 PC의 8087 포트에 접근할 수 없어 호출은 호스트 터미널에서 실행했습니다.
 
+기록 규칙: 키 값은 실제 값이든 더미 값이든 문서에 적지 않고 가림 표기(`****`)로만 남깁니다. 예: `export AI_API_KEY=****`. 아래 블록의 키 값 줄도 이 규칙에 따라 가림 처리한 것이며, 나머지 명령·출력은 원문입니다.
+
 ```text
 $ export AI_API_URL=http://127.0.0.1:8087/v1/chat/completions
 $ export AI_API_MODEL=muse-glimmer-1.5
-$ export AI_API_KEY=dummy
+$ export AI_API_KEY=****
 $ printenv | grep -c AI_API_KEY
 3
 $ python3 call_once.py "한 문장으로 자기소개를 써 주세요"

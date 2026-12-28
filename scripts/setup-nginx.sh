@@ -1,6 +1,8 @@
 #!/bin/sh
 # 인스턴스 내부에서 실행: Nginx 설치 -> 응답 페이지 -> HTTP 200 확인.
-# Ubuntu LTS 기준. Amazon Linux 2023이면 패키지 관리자를 dnf로 바꿔 같은 순서로 실행한다.
+# OS 근거: Ubuntu 22.04 LTS AMI를 선택했으므로 패키지 관리자로 apt-get을 쓴다.
+# 순서: apt-get update -> nginx·curl 설치 -> 응답 페이지 작성 -> nginx 기동 -> localhost 200 확인.
+# Amazon Linux 2023이면 apt-get만 dnf로 바꿔 같은 순서로 실행한다.
 # 실행 출력은 docs/run-log.md §3에 원문 그대로 옮긴다.
 set -eu
 
