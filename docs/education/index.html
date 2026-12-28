@@ -40,11 +40,21 @@ h1{font-size:clamp(30px,5vw,54px); line-height:1.18; margin:10px 0 16px; text-wr
 h2{font-size:30px; line-height:1.3; margin:0 0 10px; text-wrap:balance; padding-left:16px; border-left:6px solid var(--course)}
 h3{margin:0 0 8px; font-size:21px}
 .lead{font-size:19px; color:var(--ink-soft); max-width:var(--measure)}
-.rule{border:0; border-top:2px solid var(--ink); margin:28px 0}
+.rule{border:0; border-top:1px dashed var(--line); margin:28px 0}
 section{margin:52px 0}
+section[id]{scroll-margin-top:84px}
 section:first-child{margin-top:0}
 .sub{color:var(--ink-soft); max-width:var(--measure); margin:0 0 20px}
+.brief{border:1px solid var(--line); border-left:6px solid var(--course); border-radius:var(--radius); background:var(--map); padding:20px 24px; margin:18px 0}
+.brief h2{border:0; padding:0; font-size:22px; margin-bottom:12px}
+.brief p{margin:8px 0}
+.brief b{color:var(--course-deep)}
 .course-map{margin:18px 0 6px; border:1px solid var(--line); border-radius:var(--radius); background:linear-gradient(180deg,#fbfaf3,#f4f1dc); overflow:hidden}
+.course-map svg{display:block}
+.course-map .node{cursor:pointer}
+.course-map .node.active circle{fill:var(--course)}
+.course-map .node.active text.num{fill:#fff}
+.course-map .node:focus-visible{outline:3px solid var(--course); outline-offset:4px}
 .course-map figcaption{padding:8px 14px; font-size:14px; color:var(--ink-soft); border-top:1px dashed var(--line)}
 .stamp{
   display:inline-block; border:2px solid var(--course); color:var(--course-deep); font-weight:900;
@@ -64,14 +74,21 @@ aside.rail{position:sticky; top:84px; align-self:start; display:grid; gap:14px}
 .rail ul{margin:0; padding-left:18px; font-size:15px; line-height:1.65}
 .rail .progress{height:8px; background:#e6e0c8; border-radius:99px; overflow:hidden}
 .rail .progress i{display:block; height:100%; width:12.5%; background:var(--course); transition:width .3s cubic-bezier(0.16, 1, 0.3, 1)}
-.tabs{display:flex; flex-wrap:wrap; gap:10px; margin:0 0 16px}
-.tabs button{
-  width:52px; height:52px; border-radius:50%; border:2px solid var(--course); background:#fff; cursor:pointer;
-  font:inherit; font-size:16px; font-weight:800; color:var(--course-deep); padding:0;
+.tabs{display:grid; gap:14px; margin:0 0 16px}
+.phase{font-weight:800; color:var(--course-deep); font-size:14px; letter-spacing:.06em; margin:0 0 8px}
+.phase-row{display:flex; flex-wrap:wrap; gap:10px}
+.phase-row button{
+  border:2px solid var(--course); background:#fff; border-radius:999px; padding:10px 18px; cursor:pointer;
+  font:inherit; font-size:15px; font-weight:800; color:var(--course-deep);
   transition:background-color .15s ease, color .15s ease, transform .15s ease;
 }
-.tabs button:hover{border-color:var(--course-deep); transform:translateY(-2px)}
-.tabs button[aria-selected="true"]{background:var(--course); color:#fff}
+.phase-row button:hover{border-color:var(--course-deep); transform:translateY(-2px)}
+.phase-row button[aria-selected="true"]{background:var(--course); color:#fff}
+.allview{display:grid; gap:12px; margin:16px 0}
+.allview .card{border:1px solid var(--line); border-left:6px solid var(--course); border-radius:var(--radius); background:#fff; padding:16px 20px}
+.allview .card h3{font-size:18px}
+.allview .card p{margin:6px 0}
+.allview .lim{color:var(--course-deep)}
 .detail{border:1px solid var(--line); border-left:6px solid var(--course); border-radius:var(--radius); background:#fff; padding:24px 26px}
 .detail.swap{animation:detail-in .24s cubic-bezier(0.16, 1, 0.3, 1)}
 @keyframes detail-in{from{opacity:.35; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
@@ -106,7 +123,15 @@ figcaption{color:var(--ink-soft); font-size:14.5px; margin-top:8px}
 .timeline{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:18px 0}
 .timeline div{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px}
 .timeline b{color:var(--course-deep)}
-.quiz label{display:block; border:1px solid var(--line); border-radius:10px; padding:11px 13px; margin:8px 0; background:#fff; cursor:pointer}
+.quiz fieldset{border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:12px 0; background:#fff}
+.quiz fieldset.missing{border-color:#b3542e; background:#fdf3ec}
+.quiz legend{font-weight:800; padding:0 6px}
+.quiz label{display:flex; gap:10px; align-items:flex-start; border:0; border-radius:0; padding:6px 0; margin:0; background:none; cursor:pointer}
+.qfb{margin:10px 0 0; padding:10px 12px; border-radius:8px; font-size:15px}
+.qfb.ok{background:var(--olive-bg)}
+.qfb.bad{background:#f3e6f7}
+.checklist label{display:flex; gap:10px; align-items:flex-start; padding:11px 13px; border:1px solid var(--line); border-radius:10px; margin:8px 0; background:#fff; cursor:pointer}
+.checklist input{accent-color:var(--course); width:18px; height:18px; margin-top:4px; flex-shrink:0}
 .result{display:none; margin-top:14px; padding:14px; border-radius:10px}
 .result.show{display:block; animation:result-in .26s cubic-bezier(0.16, 1, 0.3, 1)}
 @keyframes result-in{from{opacity:0; transform:scale(.97)} to{opacity:1; transform:scale(1)}}
@@ -126,7 +151,8 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
   dl.kv{grid-template-columns:1fr}
 }
 @media(max-width:640px){
-  nav{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:6px 18px; padding:12px 16px}
+  nav{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:6px 18px; padding:12px 16px; position:relative}
+  nav::after{content:""; position:absolute; right:0; top:0; bottom:0; width:48px; background:linear-gradient(90deg,transparent,rgba(29,42,30,.95)); pointer-events:none}
   nav::-webkit-scrollbar{display:none}
   nav b, nav a{flex-shrink:0; white-space:nowrap}
   nav a{min-height:44px; display:inline-flex; align-items:center}
@@ -143,7 +169,7 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
 <nav aria-label="교육 사이트 메뉴">
   <b>코디세이 3차 교육 사이트</b>
   <a href="#start">시작</a><a href="#decisions">판단 지도</a><a href="#flow">자원 흐름</a>
-  <a href="#server">서버 응답</a><a href="#mask">키 마스킹</a><a href="#cleanup">정리·과금</a><a href="#quiz">퀴즈</a>
+  <a href="#server">서버 응답</a><a href="#mask">키 마스킹</a><a href="#cleanup">정리·과금</a><a href="#quiz">퀴즈</a><a href="#checklist">체크리스트</a>
 </nav>
 
 <div class="wrap">
@@ -151,28 +177,35 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
 <article>
   <section id="start">
     <h1>서버를 켜는 것이 아니라,<br>증명을 남기는 실습</h1>
-    <p class="lead">이 과제의 핵심은 인스턴스 한 대를 띄우는 일이 아니야. 루트 대신 실습 사용자로 접속했고, 내 IP에서만 들어오게 막았고, 응답 코드를 보고도 과장하지 않았고, 마지막에 남긴 자원이 없는지 다시 조회했어.</p>
-    <figure class="course-map" aria-hidden="true">
-      <svg viewBox="0 0 1120 170" width="100%" role="presentation">
-        <rect width="1120" height="170" fill="#fbfaf3"/>
+    <p class="lead">이 과제의 핵심은 인스턴스 한 대를 띄우는 일이 아니에요. 루트 대신 실습 사용자로 접속했고, 내 IP에서만 들어오게 막았고, 응답 코드를 보고도 과장하지 않았고, 마지막에 남긴 자원이 없는지 다시 조회했어요.</p>
+    <div class="brief">
+      <h2>이 실습은 무엇인가</h2>
+      <p><b>목표</b> AWS(아마존 클라우드)에 Ubuntu 가상 서버(EC2 인스턴스) 1대를 띄워, 웹 서버(nginx)가 응답하는지 확인하고 로컬 AI API를 1회 호출한 뒤, 만든 자원을 모두 정리했는지 다시 조회하는 실습이에요.</p>
+      <p><b>과정</b> ① 신분 전환과 접속 준비(D1–D3) → ② 서버 검증(D4–D5) → ③ 자원 분류와 정리 확인(D6–D7). 순서대로 읽으면 됩니다.</p>
+      <p><b>핵심 교훈</b> “켜졌다”가 아니라 “어떤 근거로, 어디까지 확인했는가”를 남기는 것이 목적이에요. 그래서 이 페이지는 완료 목록이 아니라 일곱 가지 판단의 문제·제약·결정·한계를 보여줍니다.</p>
+    </div>
+    <figure class="course-map" aria-label="판단 코스 지도. 원을 누르면 해당 판단을 볼 수 있어요.">
+      <svg viewBox="0 0 1120 190" width="100%" role="presentation">
+        <rect width="1120" height="190" fill="#fbfaf3"/>
         <g fill="none" stroke="#8a6d4b" stroke-opacity="0.35"><circle cx="180" cy="40" r="26"/><circle cx="180" cy="40" r="48"/><circle cx="960" cy="150" r="24"/><circle cx="960" cy="150" r="46"/></g>
         <ellipse cx="430" cy="150" rx="130" ry="22" fill="#c9d6a8" opacity="0.8"/>
         <ellipse cx="820" cy="30" rx="120" ry="18" fill="#f2e6a2" opacity="0.8"/>
         <path d="M80 100 C 200 40, 320 150, 440 80 S 680 40, 800 110 S 1000 60, 1050 90" fill="none" stroke="#7a3ea8" stroke-width="4" stroke-linecap="round"/>
         <g font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#5e2c86" text-anchor="middle">
-          <circle cx="80" cy="100" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="80" y="106">1</text><text x="80" y="150" font-size="14" fill="#1d2a1e">리전</text>
-          <circle cx="230" cy="68" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="230" y="74">2</text><text x="230" y="118" font-size="14" fill="#1d2a1e">신분</text>
-          <circle cx="390" cy="118" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="390" y="124">3</text><text x="390" y="168" font-size="14" fill="#1d2a1e">접속</text>
-          <circle cx="550" cy="72" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="550" y="78">4</text><text x="550" y="122" font-size="14" fill="#1d2a1e">200</text>
-          <circle cx="710" cy="96" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="710" y="102">5</text><text x="710" y="146" font-size="14" fill="#1d2a1e">키</text>
-          <circle cx="860" cy="112" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="860" y="118">6</text><text x="860" y="162" font-size="14" fill="#1d2a1e">분류</text>
-          <circle cx="1010" cy="84" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text x="1010" y="90">7</text><text x="1010" y="134" font-size="14" fill="#1d2a1e">재조회</text>
+          <g class="node" data-i="0" tabindex="0" role="button" aria-label="D1 리전 변경"><circle cx="80" cy="100" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text class="num" x="80" y="106">1</text><text x="80" y="172" font-size="14" fill="#1d2a1e">D1 리전 변경</text></g>
+          <g class="node" data-i="1" tabindex="0" role="button" aria-label="D2 IAM 전환"><circle cx="230" cy="68" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text class="num" x="230" y="74">2</text><text x="230" y="138" font-size="14" fill="#1d2a1e">D2 IAM 전환</text></g>
+          <g class="node" data-i="2" tabindex="0" role="button" aria-label="D3 SSH 접속 제한"><circle cx="390" cy="118" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text class="num" x="390" y="124">3</text><text x="390" y="188" font-size="14" fill="#1d2a1e">D3 SSH 접속 제한</text></g>
+          <g class="node" data-i="3" tabindex="0" role="button" aria-label="D4 내부 200 확인"><circle cx="550" cy="72" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text class="num" x="550" y="78">4</text><text x="550" y="132" font-size="14" fill="#1d2a1e">D4 내부 200 확인</text></g>
+          <g class="node" data-i="4" tabindex="0" role="button" aria-label="D5 API 키 마스킹"><circle cx="710" cy="96" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text class="num" x="710" y="102">5</text><text x="710" y="158" font-size="14" fill="#1d2a1e">D5 API 키 마스킹</text></g>
+          <g class="node" data-i="5" tabindex="0" role="button" aria-label="D6 자원 분류"><circle cx="860" cy="112" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text class="num" x="860" y="118">6</text><text x="860" y="174" font-size="14" fill="#1d2a1e">D6 자원 분류</text></g>
+          <g class="node" data-i="6" tabindex="0" role="button" aria-label="D7 정리 후 재조회"><circle cx="1010" cy="84" r="20" fill="#fff" stroke="#7a3ea8" stroke-width="3"/><text class="num" x="1010" y="90">7</text><text x="1010" y="146" font-size="14" fill="#1d2a1e">D7 정리 후 재조회</text></g>
         </g>
       </svg>
-      <figcaption>코스 지도 — 일곱 통제점(D1–D7)을 보라색 코스가 잇는다. 아래 판단 지도에서 번호를 눌러 각 통제점을 확인해.</figcaption>
+      <figcaption>코스 지도 — 일곱 통제점(D1–D7)을 보라색 코스가 잇는다. 원을 누르면 아래 판단 지도에서 해당 판단을 보여줍니다.</figcaption>
     </figure>
     <p><span class="stamp blue">실습 완료 · 2026-12-21</span></p>
     <hr class="rule">
+    <p class="sub">아래는 접속 준비(D2–D3)의 핵심 연결만 보여줘요. 리전 선택(D1)은 판단 지도에서 확인하세요.</p>
     <div class="flow" aria-label="실습 연결 구조">
       <div class="cell"><p class="big">계정</p><p><code>practice-user</code>의 로컬 프로필로 신분을 확인한다.</p></div>
       <div class="arrow" aria-hidden="true">→</div>
@@ -181,16 +214,18 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
       <div class="cell"><p class="big">접속</p><p>보안 그룹 <code>/32</code> 규칙으로 SSH 접속을 확인한다.</p></div>
     </div>
     <div class="note">
-      <b>한계부터 먼저.</b> 웹 서버는 인스턴스 내부 <code>localhost</code>에서만 <code>HTTP/1.1 200 OK</code>를 확인했어. 외부 접속은 검증하지 않았고, 보안 그룹에도 80번 포트를 열지 않았어. 이 페이지도 그 사실을 그대로 유지해.
+      <b>한계부터 먼저.</b> 웹 서버는 인스턴스 내부 <code>localhost</code>에서만 <code>HTTP/1.1 200 OK</code>를 확인했어요. 외부 접속은 검증하지 않았고, 보안 그룹에도 80번 포트를 열지 않았어요. 이 페이지도 그 사실을 그대로 유지합니다.
     </div>
-    <p>아래 일곱 판단을 눌러 보면서, 각 결정의 문제·제약·결정·한계와 근거 위치를 확인해 봐. 모르면 먼저 네 생각을 말해 보고, 그다음 설명을 펼쳐 봐.</p>
+    <p>아래 일곱 판단을 눌러 보면서, 각 결정의 문제·제약·결정·한계와 근거 위치를 확인해 보세요. 위 지도 원도 같은 동작을 합니다.</p>
   </section>
 
   <section id="decisions">
-    <h2>판단 지도 — 하나씩 눌러봐</h2>
-    <p class="sub">각 결정은 “무엇을 만들까?”가 아니라 “무엇을 막을까?”에서 시작해. 실습 기록(<code>docs/run-log.md</code>, <code>docs/cleanup-checklist.md</code>, <code>docs/troubleshooting.md</code>)에 남긴 사실만 썼어.</p>
+    <h2>판단 지도 — 하나씩 눌러 보세요</h2>
+    <p class="sub">각 결정은 “무엇을 만들까?”가 아니라 “무엇을 막을까?”에서 시작해요. 실습 기록(<code>docs/run-log.md</code>, <code>docs/cleanup-checklist.md</code>, <code>docs/troubleshooting.md</code>)에 남긴 사실만 썼습니다.</p>
     <div class="tabs" id="tabs" role="tablist" aria-label="실습 판단"></div>
-    <div class="detail" id="detail" role="tabpanel">
+    <p><button class="secondary" id="allBtn" type="button" aria-expanded="false">전체 7개 한눈에 보기</button></p>
+    <div class="allview" id="allDecisions" hidden></div>
+    <div class="detail" id="detail" role="tabpanel" aria-labelledby="dTitle" aria-live="polite">
       <h3 id="dTitle"></h3>
       <dl class="kv">
         <dt>문제</dt><dd id="dProblem"></dd>
@@ -205,7 +240,7 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
 
   <section id="flow">
     <h2>자원 흐름 — 직접 만들고, 따라온 것은 구분한다</h2>
-    <p class="sub">정리할 때 빠뜨리는 것은 대개 “내가 만든 것”이 아니라 인스턴스와 함께 따라온 것이야. 실행 조작마다 직접 생성과 동반 생성을 나눠 봐.</p>
+    <p class="sub">정리할 때 빠뜨리는 것은 대개 “내가 만든 것”이 아니라 인스턴스와 함께 따라온 것이에요. 실행 조작마다 직접 생성과 동반 생성을 나눠 보세요.</p>
     <div class="table-scroll">
     <table>
       <thead><tr><th>조작</th><th>직접 생성</th><th>동반 생성 (자동)</th></tr></thead>
@@ -216,16 +251,17 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
       </tbody>
     </table>
     </div>
+    <p class="sub">2026-12-21 KST · 판단(D1–D7)과 연결한 시간 순서예요.</p>
     <div class="timeline" aria-label="실습 타임라인">
-      <div><b>16:26</b><br><code>practice-user</code> 생성, 정책 3개 부여</div>
-      <div><b>16:47</b><br>인스턴스 생성, 공인 IP <code>13.211.111.172</code></div>
-      <div><b>17:46</b><br>nginx 설치, 내부 200 확인 · AI API 1회 호출</div>
-      <div><b>18:08</b><br>재시작 후 새 공인 IP <code>3.25.122.22</code></div>
-      <div><b>18:13</b><br>인스턴스 종료, 키페어·보안 그룹 삭제, 재조회</div>
+      <div><b>16:26</b><br>D2 · <code>practice-user</code> 생성, 정책 3개 부여</div>
+      <div><b>16:47</b><br>D1·D3 · 인스턴스 생성, 공인 IP <code>13.211.111.172</code></div>
+      <div><b>17:46</b><br>D4·D5 · nginx 설치, 내부 200 확인 · AI API 1회 호출</div>
+      <div><b>18:08</b><br>D6 · 재시작 후 새 공인 IP <code>3.25.122.22</code></div>
+      <div><b>18:13</b><br>D7 · 인스턴스 종료, 키페어·보안 그룹 삭제, 재조회</div>
     </div>
     <div class="demo">
       <h3>껐다 켜면 무엇이 바뀌나 — 기록 기반 시뮬레이션</h3>
-      <p class="sub">버튼은 실제 AWS를 다시 실행하지 않아. 2026-12-21에 기록한 정지·재시작 결과를 그대로 보여주는 연습이야.</p>
+      <p class="sub">버튼은 실제 AWS를 다시 실행하지 않아요. 2026-12-21에 기록한 정지·재시작 결과를 그대로 보여주는 연습입니다.</p>
       <div class="stats">
         <div class="stat"><span>상태</span><b id="simState">running</b></div>
         <div class="stat"><span>공인 IPv4 주소</span><b id="simIp">13.211.111.172</b></div>
@@ -234,14 +270,15 @@ footer{max-width:1120px; margin:auto; padding:0 22px 46px; color:var(--ink-soft)
       <div class="row">
         <button class="primary" id="stopBtn" type="button">정지하기</button>
         <button class="secondary" id="startBtn" type="button" disabled>다시 켜기</button>
+        <button class="secondary" id="resetBtn" type="button">초기 상태로</button>
       </div>
-      <p class="sub" id="simMsg">고정 IP가 없으면 다시 켤 때마다 새 주소가 할당돼. EBS 디스크에 설치한 nginx는 그대로 남아 있어.</p>
+      <p class="sub" id="simMsg" aria-live="polite">고정 IP가 없으면 다시 켤 때마다 새 주소가 할당돼요. EBS 디스크에 설치한 nginx는 그대로 남아 있어요.</p>
     </div>
   </section>
 
   <section id="server">
     <h2>서버 응답 — 200은 어디까지 증명하나</h2>
-    <p>스크립트 <code>scripts/setup-nginx.sh</code>는 Ubuntu 22.04 LTS를 골랐으므로 <code>apt-get</code>으로 패키지를 갱신하고 설치한 뒤, 응답 페이지를 쓰고 <code>nginx</code>를 켜서 마지막에 <code>curl -I http://localhost</code>로 확인해.</p>
+    <p>스크립트 <code>scripts/setup-nginx.sh</code>는 Ubuntu 22.04 LTS(서버용 리눅스 배포판)를 골랐으므로 <code>apt-get</code>(패키지 설치 도구)으로 패키지를 갱신하고 설치한 뒤, 응답 페이지를 쓰고 <code>nginx</code>를 켜서 마지막에 <code>curl -I http://localhost</code>(인스턴스 내부 주소로만 확인)로 확인해요.</p>
     <pre>$ bash scripts/setup-nginx.sh
 # apt-get update → apt-get install -y nginx curl
 # → /var/www/html/index.html 작성 → systemctl enable --now nginx
@@ -250,8 +287,8 @@ HTTP/1.1 200 OK
 Server: nginx/1.18.0 (Ubuntu)
 Content-Type: text/html
 Content-Length: 166</pre>
-    <div class="note ok"><b>보장하는 것:</b> 그 순간 인스턴스 내부에서 nginx가 localhost에 HTML 응답을 돌려줬다는 것뿐이야.</div>
-    <div class="note"><b>보장하지 않는 것:</b> 외부 인터넷에서 접속 가능함, 페이지 내용의 적합성이나 보안, 다른 포트 동작, 이후에도 계속 켜져 있음. 이 응답만으로 “웹 서비스가 공개됐다”고 쓰면 과장이야.</div>
+    <div class="note ok"><b>보장하는 것:</b> 그 순간 인스턴스 내부에서 nginx가 localhost에 HTML 응답을 돌려줬다는 것뿐이에요.</div>
+    <div class="note"><b>보장하지 않는 것:</b> 외부 인터넷에서 접속 가능함, 페이지 내용의 적합성이나 보안, 다른 포트 동작, 이후에도 계속 켜져 있음. 이 응답만으로 “웹 서비스가 공개됐다”고 쓰면 과장이에요.</div>
     <figure>
       <img src="../screenshots/guide-3.png" alt="웹 서버 HTTP 200 확인 캡처" loading="lazy">
       <figcaption>웹 서버 확인 캡처. 원문 출력은 <a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md">docs/run-log.md §3</a>에 있어.</figcaption>
@@ -260,7 +297,7 @@ Content-Length: 166</pre>
 
   <section id="mask">
     <h2>키 마스킹 — 더미 값도 값이다</h2>
-    <p>로컬 모델 서버는 인증을 요구하지 않았어. 그래도 기록에는 실제 값이든 더미 값이든 <code>****</code>만 남기는 규칙을 정했어. 코드에도 키를 넣지 않고, 현재 셸 세션의 환경변수에만 설정했어.</p>
+    <p>로컬 모델 서버(EC2가 아니라 이 컴퓨터에서 돌리는 모델 서버)는 인증을 요구하지 않았어요. 그래도 기록에는 실제 값이든 더미 값이든 <code>****</code>만 남기는 규칙을 정했어요. 코드에도 키를 넣지 않고, 현재 셸 세션의 환경변수에만 설정했어요.</p>
     <pre>$ export AI_API_URL=http://127.0.0.1:8087/v1/chat/completions
 $ export AI_API_MODEL=muse-glimmer-1.5
 $ export AI_API_KEY=****
@@ -268,12 +305,14 @@ $ python3 call_once.py "한 문장으로 자기소개를 써 주세요"
 [상태 코드] 200</pre>
     <div class="demo">
       <h3>직접 해보기</h3>
-      <p class="sub">아래 입력란에 아무 값을 넣고 표시해 봐. 화면에는 길이와 함께 가림 표기만 남아.</p>
+      <p class="sub">아래 입력란에 연습용 아무 값을 넣고 표시해 보세요. 실제 키는 넣지 마세요. 화면에는 길이와 함께 가림 표기만 남아요.</p>
+      <form id="maskForm">
       <div class="row">
-        <input type="text" id="keyInput" placeholder="예: test-value" aria-label="마스킹 연습용 입력 값" autocomplete="off">
-        <button class="primary" id="maskBtn" type="button">마스킹 표시</button>
+        <input type="password" id="keyInput" placeholder="예: test-value" aria-label="마스킹 연습용 입력 값" autocomplete="off">
+        <button class="primary" id="maskBtn" type="submit">마스킹 표시</button>
       </div>
-      <pre id="maskOut">$ export AI_API_KEY=****</pre>
+      </form>
+      <pre id="maskOut" aria-live="polite">$ export AI_API_KEY=****</pre>
     </div>
   </section>
 
@@ -292,19 +331,20 @@ $ python3 call_once.py "한 문장으로 자기소개를 써 주세요"
       </tbody>
     </table>
     </div>
-    <p><span class="stamp">재조회 결과 요약</span> 인스턴스는 종료되고, 키페어와 볼륨은 0개, 보안 그룹은 기본 그룹만, 공인 IP는 해제돼 실습 자원이 추가로 남아 있지 않아.</p>
+    <p><span class="stamp blue">재조회 결과 요약</span> 인스턴스는 종료되고, 키페어와 볼륨은 0개, 보안 그룹은 기본 그룹만, 공인 IP는 해제돼 실습 자원이 추가로 남아 있지 않아요.</p>
+    <p class="sub"><code>default</code> 보안 그룹은 AWS가 기본으로 만들며 삭제할 수 없어서 남은 것이에요. 남은 자원이 아니에요.</p>
     <div class="table-scroll">
     <table>
       <thead><tr><th>자원</th><th>과금 시작</th><th>정지 시</th><th>종료 시</th></tr></thead>
       <tbody>
         <tr><td>EC2 인스턴스</td><td>실행 순간부터 초 단위</td><td>인스턴스 요금 정지</td><td>과금 종료</td></tr>
         <tr><td>EBS 루트 볼륨</td><td>볼륨 생성 시점부터</td><td>계속 과금</td><td>자동 삭제되어 추가 과금 없음</td></tr>
-        <tr><td>공인 IPv4 주소</td><td>실행 중인 인스턴스에 붙어 있는 동안 무료</td><td>해제</td><td>자동 해제</td></tr>
+        <tr><td>공인 IPv4 주소</td><td>실습 구간에서는 별도 과금 항목으로 나타나지 않았다</td><td>해제</td><td>자동 해제</td></tr>
         <tr><td>키페어·보안 그룹</td><td colspan="3">과금 대상 아님</td></tr>
       </tbody>
     </table>
     </div>
-    <p>실습 구간(16:47~18:13 KST, 약 1.5시간)의 예상 사용액은 <b>$0.03</b>이었어. 정지는 인스턴스 요금을 멈추지만 EBS는 계속 과금되므로, “껐다”와 “지웠다”를 구분해서 써야 해.</p>
+    <p>실습 구간(16:47~18:13 KST, 약 1.5시간)의 예상 사용액은 <b>$0.03</b>이었어요. 정지는 인스턴스 요금을 멈추지만 EBS는 계속 과금되므로, “껐다”와 “지웠다”를 구분해서 써야 해요.</p>
     <figure>
       <video controls preload="metadata" poster="../media/cloud-edu-preview.gif">
         <source src="../media/cloud-edu.mp4" type="video/mp4">
@@ -316,44 +356,52 @@ $ python3 call_once.py "한 문장으로 자기소개를 써 주세요"
 
   <section id="quiz">
     <h2>이해도 퀴즈</h2>
-    <p class="sub">답을 고른 뒤 채점 버튼을 눌러 봐. 틀린 문제는 위 판단 지도에서 다시 눌러 보고, “왜?”를 네 말로 말해 봐.</p>
-    <form id="quizForm">
-      <p><b>1. 200 응답만으로 외부에서 접속 가능하다고 단정할 수 없는 이유는?</b></p>
-      <label><input type="radio" name="q1" value="a"> 80번 포트를 외부에 열지 않고 인스턴스 내부에서만 확인했기 때문</label>
-      <label><input type="radio" name="q1" value="b"> nginx 버전이 낮기 때문</label>
-      <label><input type="radio" name="q1" value="c"> 응답 본문이 짧기 때문</label>
-
-      <p><b>2. 인스턴스를 종료하면 함께 사라지는 자원은?</b></p>
-      <label><input type="radio" name="q2" value="a"> 키페어와 보안 그룹</label>
-      <label><input type="radio" name="q2" value="b"> 루트 EBS 볼륨과 공인 IPv4 주소</label>
-      <label><input type="radio" name="q2" value="c"> IAM 사용자</label>
-
-      <p><b>3. 인증을 요구하지 않는 서버라도 기록에 키 값을 직접 적지 않는 이유는?</b></p>
-      <label><input type="radio" name="q3" value="a"> 더미 값도 실제 비밀과 같은 표기 규칙을 적용해야 일관성을 지키기 때문</label>
-      <label><input type="radio" name="q3" value="b"> 파일 크기가 커지기 때문</label>
-      <label><input type="radio" name="q3" value="c"> 환경변수가 없어서</label>
-
-      <p><b>4. 정지한 인스턴스의 EBS 볼륨 요금은?</b></p>
-      <label><input type="radio" name="q4" value="a"> 인스턴스와 함께 멈춘다</label>
-      <label><input type="radio" name="q4" value="b"> 볼륨이 남아 있는 동안 계속 발생한다</label>
-      <label><input type="radio" name="q4" value="c"> 정지 첫 24시간만 무료다</label>
-      <div style="margin-top:16px"><button class="primary" type="submit">채점하기</button></div>
+    <p class="sub">답을 고른 뒤 채점 버튼을 눌러 보세요. 틀린 문제는 어떤 문제인지와 연결된 판단이 함께 표시됩니다.</p>
+    <form id="quizForm" class="quiz">
+      <fieldset data-q="q1">
+        <legend>1. 200 응답만으로 외부에서 접속 가능하다고 단정할 수 없는 이유는?</legend>
+        <label><input type="radio" name="q1" value="a"> 80번 포트를 외부에 열지 않고 인스턴스 내부에서만 확인했기 때문</label>
+        <label><input type="radio" name="q1" value="b"> nginx 버전이 낮기 때문</label>
+        <label><input type="radio" name="q1" value="c"> 응답 본문이 짧기 때문</label>
+        <p class="qfb" hidden></p>
+      </fieldset>
+      <fieldset data-q="q2">
+        <legend>2. 인스턴스를 종료하면 함께 사라지는 자원은?</legend>
+        <label><input type="radio" name="q2" value="a"> 키페어와 보안 그룹</label>
+        <label><input type="radio" name="q2" value="b"> 루트 EBS 볼륨과 공인 IPv4 주소</label>
+        <label><input type="radio" name="q2" value="c"> IAM 사용자</label>
+        <p class="qfb" hidden></p>
+      </fieldset>
+      <fieldset data-q="q3">
+        <legend>3. 인증을 요구하지 않는 서버라도 기록에 키 값을 직접 적지 않는 이유는?</legend>
+        <label><input type="radio" name="q3" value="a"> 더미 값도 실제 비밀과 같은 표기 규칙을 적용해야 일관성을 지키기 때문</label>
+        <label><input type="radio" name="q3" value="b"> 파일 크기가 커지기 때문</label>
+        <label><input type="radio" name="q3" value="c"> 환경변수가 없어서</label>
+        <p class="qfb" hidden></p>
+      </fieldset>
+      <fieldset data-q="q4">
+        <legend>4. 정지한 인스턴스의 EBS 볼륨 요금은?</legend>
+        <label><input type="radio" name="q4" value="a"> 인스턴스와 함께 멈춘다</label>
+        <label><input type="radio" name="q4" value="b"> 볼륨이 남아 있는 동안 계속 발생한다</label>
+        <label><input type="radio" name="q4" value="c"> 정지 첫 24시간만 무료다</label>
+        <p class="qfb" hidden></p>
+      </fieldset>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap"><button class="primary" type="submit">채점하기</button><button class="secondary" type="button" id="quizReset">다시 풀기</button></div>
     </form>
     <div class="result" id="quizResult" role="status"></div>
   </section>
 
   <section id="checklist">
     <h2>제출 전 체크리스트</h2>
-    <div class="demo">
-      <ul>
-        <li>계정·키·SSH가 한 섹션에서 연결되는가?</li>
-        <li>200 응답의 보장 범위와 미확인 범위를 나눠 적었는가?</li>
-        <li>키 값은 실제·더미 모두 가림 표기로만 남았는가?</li>
-        <li>직접 생성과 동반 생성을 조작별로 나눴는가?</li>
-        <li>정리 전후를 같은 표에서 비교하고 재조회 결과를 요약했는가?</li>
-        <li>오류마다 원문·조치·결과·반영 위치가 함께 있는가?</li>
-        <li>프라이빗 키가 제출물에 없고, 분실 시 대응을 적었는가?</li>
-      </ul>
+    <p class="sub" id="checkCount">확인한 항목 0/7</p>
+    <div class="demo checklist">
+      <label><input type="checkbox" data-k="0"> <span>계정·키·SSH가 한 섹션에서 연결되는가? <a href="#start">시작 섹션으로 가기</a></span></label>
+      <label><input type="checkbox" data-k="1"> <span>200 응답의 보장 범위와 미확인 범위를 나눠 적었는가? <a href="#server">서버 응답으로 가기</a></span></label>
+      <label><input type="checkbox" data-k="2"> <span>키 값은 실제·더미 모두 가림 표기로만 남았는가? <a href="#mask">키 마스킹으로 가기</a></span></label>
+      <label><input type="checkbox" data-k="3"> <span>직접 생성과 동반 생성을 조작별로 나눴는가? <a href="#flow">자원 흐름으로 가기</a></span></label>
+      <label><input type="checkbox" data-k="4"> <span>정리 전후를 같은 표에서 비교하고 재조회 결과를 요약했는가? <a href="#cleanup">정리·과금으로 가기</a></span></label>
+      <label><input type="checkbox" data-k="5"> <span>오류마다 원문·조치·결과·반영 위치가 함께 있는가? <a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/troubleshooting.md" target="_blank" rel="noopener noreferrer">troubleshooting.md ↗</a></span></label>
+      <label><input type="checkbox" data-k="6"> <span>프라이빗 키가 제출물에 없고, 분실 시 대응을 적었는가? <a href="#decisions">D3로 가기</a></span></label>
     </div>
   </section>
 </article>
@@ -362,8 +410,8 @@ $ python3 call_once.py "한 문장으로 자기소개를 써 주세요"
   <div class="box">
     <h3>진행</h3>
     <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
-    <p style="font-size:15px" id="progressText">판단 지도에서 하나를 골라 봐.</p>
-    <p style="margin:0"><a href="#decisions">다음: 판단 지도 →</a></p>
+    <p style="font-size:15px" id="progressText">판단 지도에서 하나를 골라 보세요.</p>
+    <p style="margin:0"><a href="#decisions" id="nextLink">다음: 판단 지도 →</a></p>
   </div>
   <div class="box">
     <h3>지도 범례</h3>
@@ -374,10 +422,12 @@ $ python3 call_once.py "한 문장으로 자기소개를 써 주세요"
   <div class="box">
     <h3>원본 기록</h3>
     <ul>
-      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md">run-log.md</a></li>
-      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/cleanup-checklist.md">cleanup-checklist.md</a></li>
-      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/troubleshooting.md">troubleshooting.md</a></li>
-      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/README.md">README.md</a></li>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md" target="_blank" rel="noopener noreferrer">run-log.md ↗</a> — 실행 출력 원문</li>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/cleanup-checklist.md" target="_blank" rel="noopener noreferrer">cleanup-checklist.md ↗</a> — 정리 전후 재조회</li>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/troubleshooting.md" target="_blank" rel="noopener noreferrer">troubleshooting.md ↗</a> — 오류와 조치</li>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/scripts/setup-nginx.sh" target="_blank" rel="noopener noreferrer">setup-nginx.sh ↗</a> — nginx 설치 스크립트</li>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/call_once.py" target="_blank" rel="noopener noreferrer">call_once.py ↗</a> — AI API 1회 호출</li>
+      <li><a href="https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md ↗</a> — 과제 요약</li>
     </ul>
   </div>
 </aside>
@@ -385,30 +435,60 @@ $ python3 call_once.py "한 문장으로 자기소개를 써 주세요"
 </div>
 
 <footer>
-  교육용 요약 페이지 · 소스: <code>docs/education/index.html</code> · Pages 활성화는 GitHub 저장소 설정에서 사용자가 직접 수행한다.
+  교육용 요약 페이지 · 원본 기록은 오른쪽 ‘원본 기록’에서 확인할 수 있어요.
 </footer>
 
 <script>
 const decisions = [
-  {id:"D1", title:"서울에서 막히면, 배정된 리전으로 옮긴다", problem:"스펙은 서울(ap-northeast-2)이지만 EC2 조회와 생성이 조직 제한 정책(SCP)에 의해 거부돼.", constraint:"무료 플랜 리전 잠금으로 다른 상용 리전은 쓸 수 없었고, 배정된 리전은 시드니(ap-southeast-2)뿐이었어.", decision:"리전을 ap-southeast-2로 변경하고, 서울과의 차이를 기록에 남겼다", why:"막힌 리전을 반복하지 않고, 배정된 리전에서 같은 실습을 끝내며 차이를 숨기지 않았어.", where:"docs/run-log.md §1 · docs/troubleshooting.md 1번", limit:"시드니에서 성공한 것은 서울에서 가능함을 증명하지 않아. 리전 차이는 그대로 남아."},
-  {id:"D2", title:"루트 대신 실습 사용자로 전환한다", problem:"루트 계정은 계정 삭제와 결제 변경까지 가능해, 실수나 유출 시 피해가 커.", constraint:"새 콘솔에 IAM 사용자 콘솔 비밀번호 설정 화면이 없고, CloudShell 환경 생성도 SCP에 막혀 있어.", decision:"액세스 키를 발급받아 로컬 AWS CLI 프로필 practice-user로 등록하고 sts get-caller-identity로 ARN을 확인했다", why:"권한 3개만 부여한 사용자 신분으로 전환한 뒤, 전환 직후 순서(키페어 → 인스턴스 → SSH)를 그대로 따랐어.", where:"docs/run-log.md §1 · README.md 1단계", limit:"콘솔 로그인과 CloudShell로 확인한 것이 아니야. 로컬 CLI 출력으로만 확인했어."},
-  {id:"D3", title:"접속은 내 IP 한 곳에서만", problem:"SSH 22번 포트를 모든 IP에 열면 외부에서 무작위 접속 시도가 들어와.", constraint:"키 파일은 제출물에 넣을 수 없었고, 분실하면 다시 다운로드할 수 없어.", decision:"보안 그룹에서 내 공인 IP 182.214.95.99/32만 허용하고, 키 파일 권한을 400으로 잠갔다", why:"출처를 한 IP로 좁히고 열쇠를 로컬에만 보관해, 유출 범위를 줄였어.", where:"docs/run-log.md §2 · README.md 2단계", limit:"내 공인 IP가 바뀌면 규칙도 다시 맞춰야 해. /32는 고정된 주소라는 뜻이 아니야."},
-  {id:"D4", title:"200 응답은 내부 확인까지만", problem:"nginx를 설치했다고 해서 웹 서버가 잘 뜨는지는 확인이 필요해.", constraint:"80번 포트를 외부에 열지 않았고, 목적은 방화벽 노출을 줄이는 것이었어.", decision:"인스턴스 내부에서 curl -I http://localhost로 HTTP/1.1 200 OK를 확인했다", why:"외부 노출 없이 설치와 응답만 검증할 수 있었어.", where:"docs/run-log.md §3 · scripts/setup-nginx.sh", limit:"외부 접속 가능함, 페이지 내용의 적합성, 다른 포트 동작을 보장하지 않아."},
-  {id:"D5", title:"키는 환경변수에만, 기록에는 가림 표기", problem:"파이썬 코드에 키를 적으면 공개 저장소에 함께 올라가 노출돼.", constraint:"로컬 모델 서버는 인증을 요구하지 않아 형식만 채울 수 있었지만, 표기 규칙은 실제 비밀과 같아야 해.", decision:"export로 현재 셸 세션에만 설정하고, 문서에는 AI_API_KEY=****로만 남겼다", why:"값이 코드나 문서에 남지 않아 유출 경로를 끊었어.", where:"docs/run-log.md §4 · call_once.py", limit:"셸 기록에 남은 값을 실습 후 확인하고 제거하는 절차까지가 완전한 마무리에 가까워."},
-  {id:"D6", title:"직접 만든 것과 따라온 것을 나눈다", problem:"인스턴스를 종료해도 키페어와 보안 그룹이 남으면 정리가 덜 된 것처럼 보여.", constraint:"루트 EBS 볼륨과 공인 IPv4는 따로 만들지 않고 인스턴스 실행과 함께 생겨.", decision:"조작별로 직접 생성과 동반 생성을 표로 나눴다", why:"종료만으로 사라지는 것과 따로 삭제해야 하는 것을 구분해야 재조회로 확인할 수 있어.", where:"docs/cleanup-checklist.md 자원 목록", limit:"동반 생성 목록은 기록된 조작 범위 안이야. 다른 자동 생성 자원이 생기면 다시 조회해야 해."},
-  {id:"D7", title:"정리 후에는 다시 조회한다", problem:"삭제 명령을 눌렀다고 끝내지 않고, 실제로 남은 자원이 없는지 확인해야 예상치 못한 요금을 막을 수 있어.", constraint:"정지하면 인스턴스 요금은 멈추지만 붙어 있는 EBS 볼륨 요금은 계속 발생해.", decision:"종료 후 describe-*로 인스턴스 상태와 키페어·볼륨 개수를 확인하고 CloudTrail에서 RunInstances와 TerminateInstances를 확인했다", why:"종료와 재조회, 그리고 감사 기록이 삼중으로 맞아야 정리가 끝난 거야.", where:"docs/cleanup-checklist.md · CloudTrail 16:47:13 / 18:13:33 KST", limit:"재조회 결과는 그 시점의 상태야. 이후에 새 자원을 만들면 다시 확인해야 해."}
+  {id:"D1", short:"리전 변경", title:"서울에서 막히면, 배정된 리전으로 옮긴다", problem:"스펙은 서울(ap-northeast-2)이지만 EC2 조회와 생성이 조직 제한 정책(SCP, 상위 제한 규칙)에 의해 거부돼요.", constraint:"무료 플랜 리전 잠금으로 다른 상용 리전은 쓸 수 없었고, 배정된 리전은 시드니(ap-southeast-2)뿐이었어요.", decision:"리전을 ap-southeast-2로 변경하고, 서울과의 차이를 기록에 남겼어요", why:"막힌 리전을 반복하지 않고, 배정된 리전에서 같은 실습을 끝내며 차이를 숨기지 않았어요.", evidence:[{label:"docs/run-log.md §1", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md"},{label:"docs/troubleshooting.md 1번", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/troubleshooting.md"}], limit:"시드니에서 성공한 것은 서울에서 가능함을 증명하지 않아요. 리전 차이는 그대로 남아요."},
+  {id:"D2", short:"IAM 전환", title:"루트 대신 실습 사용자로 전환한다", problem:"루트 계정은 계정 삭제와 결제 변경까지 가능해서, 실수나 유출 시 피해가 커요.", constraint:"새 콘솔에 IAM 사용자 콘솔 비밀번호 설정 화면이 없고, CloudShell 환경 생성도 SCP에 막혀 있어요.", decision:"액세스 키를 발급받아 로컬 AWS CLI 프로필 practice-user로 등록하고 sts get-caller-identity로 ARN(신원 식별자)을 확인했어요. 부여한 정책은 AmazonEC2FullAccess · AWSCloudShellFullAccess · AWSCloudTrail_ReadOnlyAccess예요", why:"권한 3개만 부여한 사용자 신분으로 전환한 뒤, 전환 직후 순서(키페어 → 인스턴스 → SSH)를 그대로 따랐어요.", evidence:[{label:"docs/run-log.md §1", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md"},{label:"README.md 1단계", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/README.md"}], limit:"콘솔 로그인과 CloudShell로 확인한 것이 아니에요. 로컬 CLI 출력으로만 확인했어요."},
+  {id:"D3", short:"SSH 접속 제한", title:"접속은 내 IP 한 곳에서만", problem:"SSH 22번 포트를 모든 IP에 열면 외부에서 무작위 접속 시도가 들어와요.", constraint:"키 파일은 제출물에 넣을 수 없었고, 분실하면 다시 다운로드할 수 없어요.", decision:"보안 그룹에서 내 공인 IP 182.214.95.99/32만 허용하고, 키 파일 권한을 400으로 잠갔어요", why:"출처를 한 IP로 좁히고 열쇠를 로컬에만 보관해, 유출 범위를 줄였어요.", evidence:[{label:"docs/run-log.md §2", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md"},{label:"README.md 2단계", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/README.md"}], limit:"내 공인 IP가 바뀌면 규칙도 다시 맞춰야 해요. /32(내 IP 1개만 허용)는 고정된 주소라는 뜻이 아니에요."},
+  {id:"D4", short:"내부 200 확인", title:"200 응답은 내부 확인까지만", problem:"nginx를 설치했다고 해서 웹 서버가 잘 뜨는지는 확인이 필요해요.", constraint:"80번 포트를 외부에 열지 않았고, 목적은 방화벽 노출을 줄이는 것이었어요.", decision:"인스턴스 내부에서 curl -I http://localhost로 HTTP/1.1 200 OK를 확인했어요", why:"외부 노출 없이 설치와 응답만 검증할 수 있었어요.", evidence:[{label:"docs/run-log.md §3", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md"},{label:"scripts/setup-nginx.sh", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/scripts/setup-nginx.sh"}], limit:"외부 접속 가능함, 페이지 내용의 적합성, 다른 포트 동작을 보장하지 않아요."},
+  {id:"D5", short:"API 키 마스킹", title:"키는 환경변수에만, 기록에는 가림 표기", problem:"파이썬 코드에 키를 적으면 공개 저장소에 함께 올라가 노출돼요.", constraint:"로컬 모델 서버는 인증을 요구하지 않아 형식만 채울 수 있었지만, 표기 규칙은 실제 비밀과 같아야 해요.", decision:"export로 현재 셸 세션에만 설정하고, 문서에는 AI_API_KEY=****로만 남겼어요", why:"값이 코드나 문서에 남지 않아 유출 경로를 끊었어요.", evidence:[{label:"docs/run-log.md §4", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/run-log.md"},{label:"call_once.py", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/call_once.py"}], limit:"셸 기록에 남은 값을 실습 후 확인하고 제거하는 절차까지가 완전한 마무리에 가까워요."},
+  {id:"D6", short:"자원 분류", title:"직접 만든 것과 따라온 것을 나눈다", problem:"인스턴스를 종료해도 키페어와 보안 그룹이 남으면 정리가 덜 된 것처럼 보여요.", constraint:"루트 EBS 볼륨과 공인 IPv4는 따로 만들지 않고 인스턴스 실행과 함께 생겨요.", decision:"조작별로 직접 생성과 동반 생성을 표로 나눴어요", why:"종료만으로 사라지는 것과 따로 삭제해야 하는 것을 구분해야 재조회로 확인할 수 있어요.", evidence:[{label:"docs/cleanup-checklist.md 자원 목록", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/cleanup-checklist.md"}], limit:"동반 생성 목록은 기록된 조작 범위 안에요. 다른 자동 생성 자원이 생기면 다시 조회해야 해요."},
+  {id:"D7", short:"정리 후 재조회", title:"정리 후에는 다시 조회한다", problem:"삭제 명령을 눌렀다고 끝내지 않고, 실제로 남은 자원이 없는지 확인해야 예상치 못한 요금을 막을 수 있어요.", constraint:"정지하면 인스턴스 요금은 멈추지만 붙어 있는 EBS 볼륨 요금은 계속 발생해요.", decision:"종료 후 describe-*로 인스턴스 상태와 키페어·볼륨 개수를 확인하고 CloudTrail에서 RunInstances와 TerminateInstances를 확인했어요", why:"종료와 재조회, 그리고 감사 기록이 삼중으로 맞아야 정리가 끝난 거예요.", evidence:[{label:"docs/cleanup-checklist.md", url:"https://github.com/rhtlemfwkd-tech/codyssey-03-cloud/blob/main/docs/cleanup-checklist.md"}], limit:"재조회 결과는 그 시점의 상태예요. 이후에 새 자원을 만들면 다시 확인해야 해요."}
 ];
 const tabsEl = document.getElementById('tabs');
-decisions.forEach((d,i)=>{
-  const b = document.createElement('button');
-  b.type = 'button'; b.setAttribute('role','tab');
-  b.setAttribute('aria-selected', i===0 ? 'true' : 'false');
-  b.textContent = d.id;
-  b.addEventListener('click', ()=>selectDecision(i));
-  tabsEl.appendChild(b);
+const visited = new Set();
+const phases = [{name:'① 준비', ids:[0,1,2]}, {name:'② 검증', ids:[3,4]}, {name:'③ 정리', ids:[5,6]}];
+const tabBtns = [];
+phases.forEach(ph=>{
+  const wrap = document.createElement('div');
+  const label = document.createElement('p'); label.className='phase'; label.textContent = ph.name;
+  const row = document.createElement('div'); row.className='phase-row';
+  ph.ids.forEach(i=>{
+    const d = decisions[i];
+    const b = document.createElement('button');
+    b.type='button'; b.id='tab-'+i; b.setAttribute('role','tab');
+    b.setAttribute('aria-selected', i===0 ? 'true' : 'false');
+    b.setAttribute('aria-controls','detail'); b.setAttribute('aria-label', d.id+' '+d.short);
+    b.textContent = d.id+' · '+d.short;
+    b.addEventListener('click', ()=>selectDecision(i));
+    row.appendChild(b); tabBtns[i]=b;
+  });
+  wrap.appendChild(label); wrap.appendChild(row); tabsEl.appendChild(wrap);
 });
+tabsEl.addEventListener('keydown', e=>{
+  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return;
+  const cur = tabBtns.findIndex(b=>b.getAttribute('aria-selected')==='true');
+  let next = e.key==='Home' ? 0 : e.key==='End' ? decisions.length-1 : (cur + (e.key==='ArrowRight'?1:-1) + decisions.length) % decisions.length;
+  e.preventDefault(); selectDecision(next); tabBtns[next].focus();
+});
+function renderEvidence(dd, d){
+  dd.innerHTML='';
+  d.evidence.forEach((ev,idx)=>{
+    const a=document.createElement('a');
+    a.href=ev.url; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=ev.label+' ↗';
+    dd.appendChild(a);
+    if(idx < d.evidence.length-1) dd.appendChild(document.createTextNode(' · '));
+  });
+}
 function selectDecision(i){
-  [...tabsEl.children].forEach((el,idx)=>el.setAttribute('aria-selected', idx===i ? 'true':'false'));
+  tabBtns.forEach((el,idx)=>{
+    el.setAttribute('aria-selected', idx===i ? 'true':'false');
+    el.tabIndex = idx===i ? 0 : -1;
+  });
+  document.querySelectorAll('.course-map .node').forEach(n=>n.classList.toggle('active', Number(n.dataset.i)===i));
   const d = decisions[i];
   const detail = document.getElementById('detail');
   detail.classList.remove('swap'); void detail.offsetWidth; detail.classList.add('swap');
@@ -417,11 +497,30 @@ function selectDecision(i){
   document.getElementById('dConstraint').textContent = d.constraint;
   document.getElementById('dDecision').textContent = d.decision;
   document.getElementById('dWhy').textContent = d.why;
-  document.getElementById('dWhere').textContent = d.where;
+  renderEvidence(document.getElementById('dWhere'), d);
   document.getElementById('dLimit').textContent = d.limit;
-  document.getElementById('progressBar').style.width = ((i+1)/decisions.length*100) + '%';
-  document.getElementById('progressText').textContent = '판단 ' + d.id + ' — ' + (i+1) + '/' + decisions.length;
+  visited.add(i);
+  document.getElementById('progressBar').style.width = (visited.size/decisions.length*100) + '%';
+  document.getElementById('progressText').textContent = '확인한 판단 ' + visited.size + '/' + decisions.length + ' — 현재 ' + d.id + ' ' + d.short;
+  const next = decisions.findIndex((_,idx)=>!visited.has(idx));
+  const nextLink = document.getElementById('nextLink');
+  if(next >= 0){ nextLink.href='#decisions'; nextLink.textContent = '다음: ' + decisions[next].id + ' ' + decisions[next].short + ' →'; }
+  else { nextLink.href='#quiz'; nextLink.textContent = '다음: 퀴즈 →'; }
 }
+document.querySelectorAll('.course-map .node').forEach(n=>{
+  const go = ()=>{ selectDecision(Number(n.dataset.i)); document.getElementById('decisions').scrollIntoView({behavior:'smooth'}); };
+  n.addEventListener('click', go);
+  n.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); go(); } });
+});
+const allDecisions = document.getElementById('allDecisions');
+allDecisions.innerHTML = decisions.map(d =>
+  '<div class="card"><h3>'+d.id+' · '+d.title+'</h3><p><b>결정</b> '+d.decision+'</p><p class="lim"><b>한계</b> · '+d.limit+'</p></div>').join('');
+document.getElementById('allBtn').addEventListener('click', function(){
+  const open = allDecisions.hidden;
+  allDecisions.hidden = !open;
+  this.setAttribute('aria-expanded', String(open));
+  this.textContent = open ? '한눈에 보기 접기' : '전체 7개 한눈에 보기';
+});
 selectDecision(0);
 
 const navLinks = [...document.querySelectorAll('nav a[href^="#"]')];
@@ -437,45 +536,109 @@ document.querySelectorAll('article section[id]').forEach(s => spy.observe(s));
 
 const stopBtn = document.getElementById('stopBtn');
 const startBtn = document.getElementById('startBtn');
+const resetBtn = document.getElementById('resetBtn');
+let currentIp = '13.211.111.172';
 function flashStats(){
   const stats = document.querySelector('.demo .stats');
   stats.classList.remove('flash'); void stats.offsetWidth; stats.classList.add('flash');
   setTimeout(()=>stats.classList.remove('flash'), 320);
 }
+function setSim(state, ip, web, msg){
+  document.getElementById('simState').textContent = state;
+  document.getElementById('simIp').textContent = ip;
+  document.getElementById('simWeb').textContent = web;
+  document.getElementById('simMsg').textContent = msg;
+  flashStats();
+}
 stopBtn.addEventListener('click', ()=>{
-  document.getElementById('simState').textContent = 'stopped';
-  document.getElementById('simIp').textContent = '없음 (정지 시 해제)';
-  document.getElementById('simWeb').textContent = '확인 불가';
-  document.getElementById('simMsg').textContent = '정지 상태에서는 인스턴스 요금은 멈추지만, 붙어 있는 EBS 볼륨 요금은 계속 발생해.';
-  stopBtn.disabled = true; startBtn.disabled = false; flashStats();
+  setSim('stopped', '없음 (정지 시 해제)', '확인 불가', '정지 상태에서는 인스턴스 요금은 멈추지만, 붙어 있는 EBS 볼륨 요금은 계속 발생해요. 이전 IP는 ' + currentIp + '였어요.');
+  stopBtn.disabled = true; startBtn.disabled = false;
 });
 startBtn.addEventListener('click', ()=>{
-  document.getElementById('simState').textContent = 'running';
-  document.getElementById('simIp').textContent = '3.25.122.22';
-  document.getElementById('simWeb').textContent = 'HTTP/1.1 200 OK';
-  document.getElementById('simMsg').textContent = '새 공인 IP로 다시 접속했고, EBS에 남아 있던 nginx가 다시 200을 돌려줬어. 접속 전에 describe-instances로 현재 IP를 다시 확인해.';
-  stopBtn.disabled = false; startBtn.disabled = true; flashStats();
+  const prev = currentIp; currentIp = '3.25.122.22';
+  setSim('running', currentIp, 'HTTP/1.1 200 OK', '이전 IP ' + prev + ' → 새 IP ' + currentIp + '로 바뀌었어요. EBS에 남아 있던 nginx가 다시 200을 돌려줬어요. 접속 전에 describe-instances로 현재 IP를 다시 확인하세요.');
+  stopBtn.disabled = false; startBtn.disabled = true;
+});
+resetBtn.addEventListener('click', ()=>{
+  currentIp = '13.211.111.172';
+  setSim('running', currentIp, 'HTTP/1.1 200 OK', '초기 상태로 되돌렸어요. 고정 IP가 없으면 다시 켤 때마다 새 주소가 할당돼요. EBS 디스크에 설치한 nginx는 그대로 남아 있어요.');
+  stopBtn.disabled = false; startBtn.disabled = true;
 });
 
-document.getElementById('maskBtn').addEventListener('click', ()=>{
-  const v = document.getElementById('keyInput').value;
-  document.getElementById('maskOut').textContent = '$ export AI_API_KEY=****' + (v ? '  # 입력 길이 ' + v.length + '자 — 값은 표시하지 않음' : '');
-});
-
-document.getElementById('quizForm').addEventListener('submit', e=>{
+document.getElementById('maskForm').addEventListener('submit', e=>{
   e.preventDefault();
-  const answers = {q1:'a', q2:'b', q3:'a', q4:'b'};
-  let score = 0;
-  Object.keys(answers).forEach(k=>{ if(new FormData(e.target).get(k) === answers[k]) score++; });
+  const input = document.getElementById('keyInput');
+  const v = input.value;
+  if(!v){
+    document.getElementById('maskOut').textContent = '먼저 연습용 문자열을 입력해 보세요. 실제 키는 넣지 마세요.';
+    input.focus(); return;
+  }
+  document.getElementById('maskOut').textContent = '$ export AI_API_KEY=****  # 입력 길이 ' + v.length + '자 — 값은 표시하지 않음';
+  input.value = '';
+});
+
+const quizMap = {q1:{answer:'a', decision:3}, q2:{answer:'b', decision:5}, q3:{answer:'a', decision:4}, q4:{answer:'b', decision:6}};
+function gradeQuiz(e){
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+  const missing = Object.keys(quizMap).filter(k=>!data.get(k));
+  document.querySelectorAll('#quizForm fieldset').forEach(fs=>fs.classList.toggle('missing', missing.includes(fs.dataset.q)));
   const box = document.getElementById('quizResult');
+  if(missing.length){
+    box.classList.remove('show'); void box.offsetWidth;
+    box.className = 'result show fail';
+    box.textContent = '아직 안 고른 문제가 ' + missing.length + '개 있어요. 표시된 문제부터 골라 주세요.';
+    return;
+  }
+  let score = 0;
+  Object.entries(quizMap).forEach(([k, meta])=>{
+    const ok = data.get(k) === meta.answer;
+    if(ok) score++;
+    const fs = document.querySelector('#quizForm fieldset[data-q="'+k+'"]');
+    const fb = fs.querySelector('.qfb');
+    const d = decisions[meta.decision];
+    fb.hidden = false;
+    fb.className = 'qfb ' + (ok ? 'ok' : 'bad');
+    fb.innerHTML = (ok ? '정답이에요.' : '아쉬워요.') + ' 연결된 판단: ' + d.id + ' ' + d.short +
+      ' — <button type="button" class="qjump" data-i="'+meta.decision+'" style="background:none;border:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer">다시 보기</button>';
+  });
   box.classList.remove('show'); void box.offsetWidth;
   box.className = 'result show ' + (score>=3 ? 'pass' : 'fail');
-  box.innerHTML = score===4
-    ? '<b>전부 맞혔어.</b> 완료보다 근거와 한계를 먼저 읽는 습관이 자리 잡았어.'
-    : score>=3
-      ? '<b>' + score + '/4 — 거의 다 왔어.</b> 틀린 문제는 위 판단 지도에서 다시 눌러 보고, “왜?”를 네 말로 말해 봐.'
-      : '<b>' + score + '/4 — 판단 지도부터 다시.</b> 특히 D4(200의 한계)와 D6(직접·동반 생성)을 먼저 눌러 봐.';
+  box.textContent = score===4 ? '전부 맞혔어요. 완료보다 근거와 한계를 먼저 읽는 습관이 자리 잡았어요.'
+    : score>=3 ? score + '/4 — 거의 다 왔어요. 위에 표시된 틀린 문제의 판단을 다시 눌러 보세요.'
+    : score + '/4 — 판단 지도부터 다시 눌러 보세요. 특히 틀린 문제 아래의 ‘다시 보기’를 눌러 주세요.';
+}
+document.getElementById('quizForm').addEventListener('submit', gradeQuiz);
+document.getElementById('quizForm').addEventListener('click', e=>{
+  const jump = e.target.closest('.qjump');
+  if(!jump) return;
+  selectDecision(Number(jump.dataset.i));
+  document.getElementById('decisions').scrollIntoView({behavior:'smooth'});
 });
+document.getElementById('quizReset').addEventListener('click', ()=>{
+  const form = document.getElementById('quizForm');
+  form.reset();
+  document.querySelectorAll('#quizForm fieldset').forEach(fs=>{
+    fs.classList.remove('missing');
+    const fb = fs.querySelector('.qfb'); fb.hidden = true; fb.textContent = '';
+  });
+  document.getElementById('quizResult').className = 'result';
+  document.getElementById('quizResult').textContent = '';
+});
+
+const checkInputs = [...document.querySelectorAll('.checklist input[type="checkbox"]')];
+function updateCheckCount(){
+  const n = checkInputs.filter(c=>c.checked).length;
+  document.getElementById('checkCount').textContent = '확인한 항목 ' + n + '/7' + (n===7 ? ' — 전부 확인했어요.' : '');
+  try{ localStorage.setItem('codyssey-checklist', JSON.stringify(checkInputs.map(c=>c.checked))); }catch(err){}
+}
+try{
+  const saved = JSON.parse(localStorage.getItem('codyssey-checklist') || '[]');
+  checkInputs.forEach((c,idx)=>{ if(saved[idx]) c.checked = true; });
+}catch(err){}
+checkInputs.forEach(c=>c.addEventListener('change', updateCheckCount));
+updateCheckCount();
 </script>
 </body>
 </html>
